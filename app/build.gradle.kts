@@ -30,7 +30,7 @@ plugins {
 }
 
 android {
-    namespace = "tv.own.owntv"
+    namespace = "com.boxtv"
     compileSdk {
         version = release(37)
     }
@@ -39,12 +39,12 @@ android {
     // the repo. Gradle only reads gradle.properties from GRADLE_USER_HOME or the project dir, so this
     // one is loaded by hand. Declared here because defaultConfig below already needs it.
     val localSigningProps = Properties().apply {
-        val f = File("E:/MEGA/CODE/OwnTV_Gradle/owntv-signing.properties")
+        val f = File(System.getProperty("user.home"), ".gradle/boxtv-signing.properties")
         if (f.isFile) f.inputStream().use { load(it) }
     }
 
     defaultConfig {
-        applicationId = "tv.own.owntv"
+        applicationId = "com.boxtv"
         minSdk = 26
         targetSdk = 36
         // CI injects these from the git tag (see .github/workflows/android.yml) so releases never
@@ -67,15 +67,15 @@ android {
 
         // Maintainer-only tools (today: the "Rebuild Now Trending" button in Home settings, which
         // bypasses the multi-day Trending fetch timer so a reported problem can be reproduced on the
-        // spot). Off unless `owntv.devTools=true` is set as a Gradle property or in the out-of-repo
+        // spot). Off unless `boxtv.devTools=true` is set as a Gradle property or in the out-of-repo
         // properties file, so CI and every published APK compile it out — R8 drops the dead branch.
         buildConfigField(
             "boolean",
             "DEV_TOOLS",
             (
                 (
-                    providers.gradleProperty("owntv.devTools").orNull
-                        ?: localSigningProps.getProperty("owntv.devTools")
+                    providers.gradleProperty("boxtv.devTools").orNull
+                        ?: localSigningProps.getProperty("boxtv.devTools")
                     ) == "true"
                 ).toString(),
         )
@@ -85,8 +85,8 @@ android {
         // file, exactly like the signing values below. Fork CI and fresh clones resolve "" and keep
         // working — a blank key makes the app fall back to the unprotected workers.dev base URL.
         val edgeKey = System.getenv("OWNTV_EDGE_KEY")
-            ?: providers.gradleProperty("owntv.edgeKey").orNull
-            ?: localSigningProps.getProperty("owntv.edgeKey")
+            ?: providers.gradleProperty("boxtv.edgeKey").orNull
+            ?: localSigningProps.getProperty("boxtv.edgeKey")
             ?: ""
         buildConfigField("String", "TMDB_EDGE_KEY", "\"${edgeKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
@@ -118,10 +118,10 @@ android {
     // properties as a local fallback. Put the local ones in the USER-WIDE file — never in the repo:
     //
     //   C:\Users\<you>\.gradle\gradle.properties
-    //     owntv.keystoreFile=E:\\MEGA\\CODE\\Github_Keystore\\owntv.keystore
-    //     owntv.keystorePassword=...
-    //     owntv.keyAlias=...
-    //     owntv.keyPassword=...
+    //     boxtv.keystoreFile=C:\path\to\boxtv.keystore
+    //     boxtv.keystorePassword=...
+    //     boxtv.keyAlias=...
+    //     boxtv.keyPassword=...
     //
     // With those set, `./gradlew :app:assembleStandardRelease` produces a release-signed APK in any
     // terminal with no env-var dance, so a local dev build installs straight over a published
@@ -134,14 +134,14 @@ android {
             ?: providers.gradleProperty(property).orNull
             ?: localSigningProps.getProperty(property)
 
-    val releaseKeystore = signingValue("KEYSTORE_FILE", "owntv.keystoreFile")
+    val releaseKeystore = signingValue("KEYSTORE_FILE", "boxtv.keystoreFile")
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = file(releaseKeystore)
-                storePassword = signingValue("KEYSTORE_PASSWORD", "owntv.keystorePassword")
-                keyAlias = signingValue("KEY_ALIAS", "owntv.keyAlias")
-                keyPassword = signingValue("KEY_PASSWORD", "owntv.keyPassword")
+                storePassword = signingValue("KEYSTORE_PASSWORD", "boxtv.keystorePassword")
+                keyAlias = signingValue("KEY_ALIAS", "boxtv.keyAlias")
+                keyPassword = signingValue("KEY_PASSWORD", "boxtv.keyPassword")
             }
         }
     }
@@ -163,7 +163,7 @@ android {
         }
         release {
             // Stable AGP release optimization API. Keep both code and resource shrinking enabled;
-            // the optimized default rules are extended by OwnTV's project-specific keep rules.
+            // the optimized default rules are extended by BoxTV's project-specific keep rules.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -380,7 +380,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
     // Baseline profiles: installs the merged library profiles (Compose, Media3, Room, ...) into
-    // ART on first launch. OwnTV is sideloaded, so without this the bundled profiles never apply.
+    // ART on first launch. BoxTV is sideloaded, so without this the bundled profiles never apply.
     implementation(libs.androidx.profileinstaller)
 
     // Compat splash screen (audit ST3) — branded cold start instead of a blank window.

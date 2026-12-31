@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Occurrence-aware Kotlin string inventory for OwnTV's i18n ratchet.
+"""Occurrence-aware Kotlin string inventory for BoxTV's i18n ratchet.
 
 This tool deliberately does not guess whether text is SQL, JSON, a log message, or UI copy. It has
 one mechanical job: extract every Kotlin string literal and compare that inventory with two reviewed
@@ -434,11 +434,11 @@ def _render_unclassified(keys: list[tuple[str, str]]) -> list[str]:
         "",
         "  How to fix each one:",
         "",
-        "  * A user can read it -> add it to core/src/main/res/values/strings_*.xml, then reference it:",
+        "  * A user can read it -> add a string resource and reference it (app strings.xml, or core",
+        "    strings_*.xml in OwnTV_Core):",
         "        stringResource(R.string.your_key)          // Compose",
         "        context.getString(R.string.your_key)       // everywhere else",
-        "    Add the English string only. Translations arrive from Weblate after the merge, and a",
-        "    missing translation never fails a build.",
+        "    Add the English string first; a missing translation never fails a build.",
         "",
         "  * No user can read it (log line, SQL, JSON key, regex, preference key) -> declare it:",
         "        python tools/i18n/check_hardcoded_strings.py classify-safe \\",

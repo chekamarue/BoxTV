@@ -87,6 +87,8 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Core's launcher cards emit owntv:// URIs; boxtv:// is accepted for external links too
+                 (MainActivity normalizes boxtv:// to owntv:// before core's LauncherDeepLink.parse). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -97,6 +99,12 @@
                 <data
                     android:host="open"
                     android:scheme="owntv" />
+                <data
+                    android:host="play"
+                    android:scheme="boxtv" />
+                <data
+                    android:host="open"
+                    android:scheme="boxtv" />
             </intent-filter>
         </activity>
 

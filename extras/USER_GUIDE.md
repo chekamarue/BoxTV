@@ -1,6 +1,6 @@
-# OwnTV — User Guide & Hidden Features
+# BoxTV — User Guide & Hidden Features
 
-A quick tour of everything OwnTV can do. Most of these are **TV‑remote (D‑pad) shortcuts** that aren't
+A quick tour of everything BoxTV can do. Most of these are **TV‑remote (D‑pad) shortcuts** that aren't
 obvious at first glance — once you know them, the app is a lot faster to live in.
 
 > **v4.0.0+ UI Update**: The app now features a completely redesigned shell with a **fixed sidebar** nav,
@@ -21,21 +21,21 @@ obvious at first glance — once you know them, the app is a lot faster to live 
 
 ## 🌍 App language & first-run setup
 
-On a fresh installation, OwnTV opens with its language selector focused before **Get Started**. Keep
+On a fresh installation, BoxTV opens with its language selector focused before **Get Started**. Keep
 **System default** to follow the TV's language, or open the selector and choose one of the 23 complete
 translated languages. Each choice is shown in its own script with an English description; selecting it
 updates the welcome screen immediately and returns focus to the selector.
 
-The four main setup pages use the same OwnTV welcome design and D-pad behaviour:
+The four main setup pages use the same BoxTV welcome design and D-pad behaviour:
 
 1. **Welcome** — choose the interface language, then press **Get Started**.
 2. **Before you start** — read the player-only disclaimer and press **I understand**.
-3. **Set up OwnTV** — create a new profile or restore a backup from a local file or another device.
+3. **Set up BoxTV** — create a new profile or restore a backup from a local file or another device.
 4. **Add playlist** — add a new M3U, Xtream, or Stalker source, use a playlist already shared by another
    profile, import a backup, or skip for now.
 
 Change the interface language at any time under **Settings → Look & Feel → Language**. The picker is
-searchable and includes **System default**. This setting translates OwnTV itself—menus, setup, player
+searchable and includes **System default**. This setting translates BoxTV itself—menus, setup, player
 messages, notifications, diagnostics, and companion pages. It is separate from **Settings → Metadata
 (TMDB) → Language**, which controls the language of downloaded plots, titles, and artwork. App-language
 changes do not alter playlists, profiles, playback engines, or sync behaviour.
@@ -95,8 +95,8 @@ submission must include it. *Core idea from a community suggestion (PR #66 by @z
   keep everything you already have) or **Resync and remove missing titles** (also drop titles the
   provider no longer lists — that run only). Neither one re-imports from scratch, and neither touches
   your favourites, history, resume positions or manual ordering. If a provider answers badly,
-  OwnTV refuses to remove titles rather than emptying your library.
-- **M3U playlists can carry movies and series too** — tag entries in the playlist and OwnTV sorts
+  BoxTV refuses to remove titles rather than emptying your library.
+- **M3U playlists can carry movies and series too** — tag entries in the playlist and BoxTV sorts
   them into the right tab:
   - `type="vod"`, `type="movie"` or `tvg-type="movie"` → the **Movies** grid.
   - `type="series"` or `tvg-type="series"` → the **Series** tab. Per-episode lines like
@@ -130,7 +130,7 @@ Live TV, Movies, Series, downloads, TMDB metadata, backup, and the playlist swit
 - **Series episodes** load when you open a show (episode names show as "Episode 1, 2, …" —
   Stalker portals don't provide per-episode titles).
 - **EPG**: now/next on the channel preview comes straight from the portal. For the full TV Guide,
-  OwnTV uses the portal's XMLTV feed if it advertises one — otherwise paste an XMLTV URL in
+  BoxTV uses the portal's XMLTV feed if it advertises one — otherwise paste an XMLTV URL in
   **Settings → EPG**.
 - **Catch-up**: channels whose portal keeps an archive get the usual catch-up features (Guide
   "Watch from start", the Live TV catch-up picker, live rewind).
@@ -138,7 +138,7 @@ Live TV, Movies, Series, downloads, TMDB metadata, backup, and the playlist swit
   (copy them exactly), and check the TV's
   **date & time** (Stalker validates request timestamps; a clock more than a few minutes off
   fails the handshake).
-- **Stream drops after a long watch** — Stalker links expire after a few hours; OwnTV re-fetches
+- **Stream drops after a long watch** — Stalker links expire after a few hours; BoxTV re-fetches
   a fresh link automatically (a brief re-buffer, then playback continues). Long downloads survive
   this the same way: the download resumes from where it stopped with a fresh link.
 
@@ -146,7 +146,7 @@ Live TV, Movies, Series, downloads, TMDB metadata, backup, and the playlist swit
 
 ## 🗂️ Multiple playlists — switch & set a default
 
-Have more than one playlist (e.g. a main one and a backup)? OwnTV can show them **all merged together**,
+Have more than one playlist (e.g. a main one and a backup)? BoxTV can show them **all merged together**,
 or **narrow the whole app to just one**.
 
 - **Quick switcher (top bar):** when you have 2+ playlists, the **playlist chip in the top‑right** becomes a
@@ -171,7 +171,7 @@ or **narrow the whole app to just one**.
 
 ## 🏠 Home — Now Trending & Continue Watching
 
-- 🔥 **Now Trending (first row):** after a playlist sync, OwnTV checks the latest TMDB movie and series
+- 🔥 **Now Trending (first row):** after a playlist sync, BoxTV checks the latest TMDB movie and series
   charts against that provider's catalogue and shows up to 10 titles it can actually play. It aims for five
   movies and five series, but either type fills unused places; at least four matches are required. The panel
   shows the TMDB rank, provider match, language choice/fallback, advertised quality/HDR/audio labels, and the
@@ -230,7 +230,7 @@ or **narrow the whole app to just one**.
   actually keeps.
 - ⏭️ **Catch-up plays on**: when a catch-up programme ends, the next one in the guide starts by itself,
   so an evening's catch-up runs through like live television. Once you reach the programme that is on
-  the air **now**, OwnTV switches to the live channel — its recording is only half made. Where the guide
+  the air **now**, BoxTV switches to the live channel — its recording is only half made. Where the guide
   has nothing after it (or a gap over three hours) playback simply stops. Governed by
   **Settings → Video player → Auto‑play next episode**; turning that off turns this off too.
 - **Live preview**: focus a channel and its video plays in the preview pane (with the **real stream
@@ -306,7 +306,7 @@ or **narrow the whole app to just one**.
   while the controls are hidden — with the control bar up they navigate it. On the channel-list overlay,
   Up/Down move through the rows normally.
 - 🔢 **Type a channel number to tune**: in full screen, just **key in the number** (number row or numpad)
-  and OwnTV switches to that channel. The digits show top‑left with a **bar that drains over two seconds**
+  and BoxTV switches to that channel. The digits show top‑left with a **bar that drains over two seconds**
   before it submits — press **OK** to go immediately, **Back** to cancel, or keep typing (five digits submit
   on their own). When it resolves, the same card turns into the **channel card** (logo · name · number) and
   holds until the channel is on screen; if nothing matches you get **"Channel not found"**.
@@ -326,11 +326,11 @@ or **narrow the whole app to just one**.
 - 🔧 **Compatibility mode (two playback engines)**: live channels play on the fast **ExoPlayer** engine by
   default. If a channel shows **UHD artifacts**, won't open, or stutters, bring up the controls and press the
   **engine toggle (the ⇄ MPV/EXO pill)** — this **pins that channel to the mpv engine**. The pill always shows
-  the engine that's **actually playing** (teal while on mpv, whether you pinned it or OwnTV auto‑switched), and
+  the engine that's **actually playing** (teal while on mpv, whether you pinned it or BoxTV auto‑switched), and
   **one tap always flips** the engine — a small "Switched to MPV/ExoPlayer" note confirms it. It's **remembered
   per channel and in both directions**, so that one channel always uses the engine you chose while everything
   else follows your setting.
-  Your choice **holds for the rest of that channel's playback** — OwnTV will not switch you back a couple of
+  Your choice **holds for the rest of that channel's playback** — BoxTV will not switch you back a couple of
   seconds later — and the engine you picked is given a real try in **both stream formats**. The next time you
   open the channel it starts on your engine again, this time with the full fallback available, so a channel
   that engine genuinely cannot play still ends up somewhere that plays it instead of on a spinner.
@@ -349,8 +349,8 @@ or **narrow the whole app to just one**.
   to set up: the unlocking is done by the component already built into your TV, so there is no key to
   enter and no licence to buy. Such channels **always use ExoPlayer** (mpv cannot request an unlock
   key), so the engine toggle is hidden for them and your engine setting does not apply. They also
-  always play inside OwnTV even if you have chosen an external player, because no external player can
-  be given the unlock address. Two caveats, both decided by the device rather than by OwnTV: older or
+  always play inside BoxTV even if you have chosen an external player, because no external player can
+  be given the unlock address. Two caveats, both decided by the device rather than by BoxTV: older or
   cheaper boxes may only be permitted to play protected channels in **standard definition**, and a few
   will refuse them entirely.
   **A channel that won't play is worked through every combination.** With two engines and (when **Prefer HLS**
@@ -361,12 +361,12 @@ or **narrow the whole app to just one**.
   it is simply one engine to the other. Turn on **Detailed playback logging** to see each step it took.
 - ⏳ **A busy channel waits instead of failing**: if the provider answers a channel change with "too many
   connections, come back in a few seconds" — usually because the channel you just left is still counted as
-  open — OwnTV keeps the spinner up, shows the reason with a **live countdown** (e.g. *HTTP 429: Channel limit
+  open — BoxTV keeps the spinner up, shows the reason with a **live countdown** (e.g. *HTTP 429: Channel limit
   has been reached. Retrying in 10s.*) and **retries by itself** when the time is up. Don't press Retry; just
   wait. Changing channel or pressing Back cancels it, and if the provider stays full you get the normal error
   screen after a few attempts.
 - 📶 **Prefer HLS for Live TV (Xtream only)**: Xtream panels can serve a live channel either as raw MPEG‑TS or
-  as an HLS playlist. OwnTV asks for **MPEG‑TS**, which is what most panels serve best — but if your provider's
+  as an HLS playlist. BoxTV asks for **MPEG‑TS**, which is what most panels serve best — but if your provider's
   live channels are unstable, turn on **Prefer HLS for Live TV** when adding the source, or later in
   **Settings → Manage sources → (your source) → Edit**. It's stored **per source**, so with two providers you
   can prefer HLS on one and leave the other alone. It applies to **Live TV only** — catch‑up and timeshift are
@@ -377,7 +377,7 @@ or **narrow the whole app to just one**.
   it asks the panel what it supports and then actually requests an HLS channel to see what comes back. It works
   before the playlist has been synced, so you can check while adding it. The toggle stays available whatever the
   test says: some panels serve HLS without advertising it, so the result is advice, not a lock.
-- 🔇 **Audio with no picture**: if a channel ever plays sound but shows a black screen, OwnTV now detects this
+- 🔇 **Audio with no picture**: if a channel ever plays sound but shows a black screen, BoxTV now detects this
   automatically and switches engines for you (briefly shows a loading spinner). If neither engine can render
   video for that stream, you'll see a clear on‑screen message instead of a silent black screen.
 - ⏪ **Catch‑up / rewind live**: on a channel that supports catch‑up (look for the marker, or use the
@@ -535,7 +535,7 @@ or **narrow the whole app to just one**.
 
 ## 🎬 TMDB metadata (posters, plots, cast, trailers)
 
-- **Current layout:** Metadata has its own page. The active source is shown at the top; built-in-service users get separate **minute, hour and day** allowance cards plus refill time. **Get advanced TMDB info via remote** opens a compact popup for a personal API key, Worker/server URL, or QR + PIN remote hand-over. A URL takes priority over a key, and leaving both blank uses OwnTV's shared service.
+- **Current layout:** Metadata has its own page. The active source is shown at the top; built-in-service users get separate **minute, hour and day** allowance cards plus refill time. **Get advanced TMDB info via remote** opens a compact popup for a personal API key, Worker/server URL, or QR + PIN remote hand-over. A URL takes priority over a key, and leaving both blank uses BoxTV's shared service.
 
 - **Settings → Metadata (TMDB):** **Metadata source** opens a picker — *Provider only* (no TMDB),
   *Provider + TMDB* (default; your playlist's info wins, TMDB fills the blanks and adds
@@ -544,9 +544,9 @@ or **narrow the whole app to just one**.
   "Test lookup" button verifies it works. Switching **Advanced options** off asks for confirmation and
   then deletes the saved key and server address, returning you to the shared service.
 - 📊 **Your daily share** (top of the screen) — the built-in metadata service is shared by everyone using
-  OwnTV, so each device gets its own allowance each day: **40 a minute, 150 an hour, 400 a day**, shown as
+  BoxTV, so each device gets its own allowance each day: **40 a minute, 150 an hour, 400 a day**, shown as
   a single **Usage** line with the time it refills. Normal browsing uses a fraction of it. If you do run
-  out, posters and descriptions pause until it refills and OwnTV tells you once — your playlist's own
+  out, posters and descriptions pause until it refills and BoxTV tells you once — your playlist's own
   info keeps working as normal throughout. The rows appear only when you are on the shared service: your
   own key or your own server is your resource and is never counted.
 - 🌍 **Language** — pick the language TMDB descriptions, titles and artwork come back in: **Default
@@ -594,11 +594,11 @@ or **narrow the whole app to just one**.
   cleaned provider title. The escape hatch when matching still gets a title wrong (or it's stuck in the
   7-day "no match" cache).
 - 🎞️ **Trailers:** long-press a movie or series → **Play Trailer** (shown only when TMDB has one). The trailer
-  plays full screen inside OwnTV: **Back or Exit** closes it, **◀/▶** seeks ±10 seconds. The embedded player
-  keeps YouTube's extra controls, captions, annotations and related-video layer off, and updates OwnTV's
+  plays full screen inside BoxTV: **Back or Exit** closes it, **◀/▶** seeks ±10 seconds. The embedded player
+  keeps YouTube's extra controls, captions, annotations and related-video layer off, and updates BoxTV's
   progress display once per second to stay smoother on lower-memory TVs. If the system WebView cannot play
-  the video at all, OwnTV falls back to the YouTube app or browser.
-- **Attribution:** OwnTV uses the TMDB API but is not endorsed or certified by TMDB.
+  the video at all, BoxTV falls back to the YouTube app or browser.
+- **Attribution:** BoxTV uses the TMDB API but is not endorsed or certified by TMDB.
 
 ---
 
@@ -638,7 +638,7 @@ or **narrow the whole app to just one**.
   progress bar) appears at the top of that item's **poster panel**. It only shows while a download is in
   flight and disappears once it finishes.
 - 📍 **Downloads keep going when you leave the app.** A transfer runs in the background with a
-  notification, one at a time, and survives OwnTV being closed or killed. Pausing saves exactly what has
+  notification, one at a time, and survives BoxTV being closed or killed. Pausing saves exactly what has
   been written, so resuming picks up from there instead of starting over.
 - ⚠️ If the **USB stick or SD card you are downloading to is removed**, that download is marked
   **Failed** — it will not quietly continue into internal storage.
@@ -656,7 +656,7 @@ to press one to find out what it is.
 |---|---|
 | **Subtitles** | Pick a subtitle track (incl. **image subtitles**) and set **subtitle delay**. Live channels with **embedded closed captions (CC)** — common on US channels — show a CC track on both engines; on mpv, selecting it briefly switches the channel to software decoding (≤1080p) and hardware decoding returns when CC is turned off. On raw `.ts` channels the CC entry always appears, even when the channel carries no captions. |
 | **Audio** | Pick an audio track, and **A/V sync** (audio delay, **±25 ms** steps) — use this if surround makes lips drift. **Remember this delay** keeps the correction for that one channel, film or episode; everything else keeps following the global setting. Available on movies/series and on live channels in **compatibility mode** (the standard live player can't shift audio, so it isn't offered there). |
-| **Info** (ⓘ) | Toggle the **stream info overlay**: codec · resolution · fps · HDR · bitrate · decoder · audio · **audio out** · buffer. **Decoder** names the decoder that is really in use and whether it is *hardware* or *software* — not what the Hardware decoding setting says — so you can see when a stream has quietly dropped to software. **Audio out** tells you whether your TV/receiver is decoding the sound (*passthrough*) or OwnTV is (*decoded in app*), whether surround is currently allowed, and why it fell back to stereo if it did. While it's open, a **share** button appears next to it: **Report this stream** saves that whole readout into the playback log, ready to export (see Settings). |
+| **Info** (ⓘ) | Toggle the **stream info overlay**: codec · resolution · fps · HDR · bitrate · decoder · audio · **audio out** · buffer. **Decoder** names the decoder that is really in use and whether it is *hardware* or *software* — not what the Hardware decoding setting says — so you can see when a stream has quietly dropped to software. **Audio out** tells you whether your TV/receiver is decoding the sound (*passthrough*) or BoxTV is (*decoded in app*), whether surround is currently allowed, and why it fell back to stereo if it did. While it's open, a **share** button appears next to it: **Report this stream** saves that whole readout into the playback log, ready to export (see Settings). |
 | **Favorite** (♥) | Add or remove what you're watching from **Favorites** without leaving the stream — a live channel, a movie, or a series (an episode favorites its parent show). The heart fills when it's already a favorite. |
 | **Speed** | Playback speed (VOD). |
 | **MPV/EXO (⇄)** | Live: **compatibility mode** — pin the channel to mpv. Movies/Series: **switch this item between mpv and ExoPlayer** (shows the active engine; teal on the non‑default one). Flipping it briefly confirms "Switched to MPV/ExoPlayer" at the bottom. |
@@ -673,7 +673,7 @@ A few things that need no button:
   two: **Programme time** (when it originally aired) and **Current time**.
 - **Remote transport keys work** — play/pause, next and previous from the remote, a headset or a voice
   assistant reach the player. Next/previous move between episodes in a series. With the player closed
-  they do nothing to OwnTV.
+  they do nothing to BoxTV.
 - **A notification or a system sound won't pause your film** — the sound dips for a moment and comes
   back. Only another app taking the audio for good pauses playback.
 - **Subtitles show in the docked mini‑player too**, sized to the small window.
@@ -715,7 +715,7 @@ live stream and rewind/fast‑forward on a recording**.
 ### "Audio only" — when the item itself has no picture
 
 Some items carry sound and nothing else: a radio station listed among your TV channels, or a
-music‑only file filed under Movies. That is not a fault, and OwnTV plays them normally — but a black
+music‑only file filed under Movies. That is not a fault, and BoxTV plays them normally — but a black
 screen with sound looks exactly like a broken player. After the stream has played for a few seconds
 without announcing any video track, the player shows a small **Audio only** plate in the middle with
 a short explanation. Waiting avoids briefly labelling a normal channel when its provider announces
@@ -735,7 +735,7 @@ stream having none to begin with.
   or computer on the same Wi-Fi, via the usual QR + PIN companion) or **Enter here** (type them with the
   remote). Either way you end up on one compact panel holding your username, password, **Stay signed in**,
   and — underneath, marked optional — a personal OpenSubtitles API key and a custom Worker/server URL.
-  A URL takes priority over a key; leaving both blank uses OwnTV's shared service. Pressing **Sign in**
+  A URL takes priority over a key; leaving both blank uses BoxTV's shared service. Pressing **Sign in**
   saves the optional fields too, and custom access is included in Backup & Restore.
 - **Advanced options** appears as its own row only once you are signed in, for changing the key or URL
   later without signing out.
@@ -756,7 +756,7 @@ For **movies and series episodes** (streamed or downloaded), the player's **Subt
   to connect your account.
 - **Select local subtitle file** — no account or internet needed. Browse USB/internal storage for a
   `.srt` / `.ass` / `.ssa` / `.vtt` / `.webvtt` file. Non-UTF-8 files (Arabic, etc.) are converted
-  automatically, and OwnTV keeps its own copy so the subtitle survives unplugging the USB.
+  automatically, and BoxTV keeps its own copy so the subtitle survives unplugging the USB.
 - **Naming in the Subtitles menu** — downloads are listed as `OS_Korean · WEB-DL.NF`: the source, the
   language, and the release the subtitle came from, so several downloads in one language can be told
   apart. Files you imported yourself start with `LOCAL_` instead. The video's own built-in subtitles
@@ -790,7 +790,7 @@ Available actions include:
 - **Player-only actions:** return to live, subtitle controls, audio-track controls, aspect-ratio controls
   and playback information. These do nothing when the current playback does not support them.
 
-OwnTV ships with the familiar paging assignments: **CH+ or Rewind** pages toward the first items and jumps
+BoxTV ships with the familiar paging assignments: **CH+ or Rewind** pages toward the first items and jumps
 to the first item when held; **CH− or Fast-forward** pages toward the last items and jumps to the last item
 when held. The two skip counts sit at the bottom of the same screen. **Restore default shortcuts** restores
 these assignments, while **Use remote shortcuts** temporarily disables every custom assignment without
@@ -921,7 +921,7 @@ included in **Backup & Restore**.
     translucent. With no background image, enabled surfaces use a solid ceramic‑glass treatment so text
     stays readable instead of pretending to blur a flat colour.
   - Focus is designed for TV navigation: the selected control gets a directional light lens and bright
-    glass rim immediately. During rapid scrolling OwnTV keeps the moving highlight lightweight, then adds
+    glass rim immediately. During rapid scrolling BoxTV keeps the moving highlight lightweight, then adds
     the full frost after focus settles, avoiding the dark trailing bands older builds could leave behind.
     All glass settings are kept in backups.
 - **Settings → Ambient Glow** (shown only with the explicit **Dark** theme while Glass Effect is off):
@@ -942,7 +942,7 @@ included in **Backup & Restore**.
   - The third panel — **Live Preview**, **Movie Poster** or **Series Poster** — can be set to **0%** to hide
     it completely. Category and List keep their 10% minimum, and hiding the third panel also removes its
     gap so the two remaining panels use the whole row.
-  - If Live Preview video is on when you save its panel at 0%, OwnTV warns first. Confirming hides the
+  - If Live Preview video is on when you save its panel at 0%, BoxTV warns first. Confirming hides the
     panel and turns preview video off; it cannot be enabled again until the panel is given a width above 0%.
   - **Reset** returns a section to the standard widths; leaving a section **Off** keeps today's layout.
     Movie and series posters re‑flow automatically, so a narrower list just shows fewer per row. Saved in
@@ -955,7 +955,7 @@ included in **Backup & Restore**.
   hides adult provider categories and their items across Live TV, Movies, Series, Home, Search,
   Catch-up, Downloads, custom categories, Android TV recommendations and direct playback; it also
   hides the **Guide**. TMDB adult results are excluded only for Kids profiles, never for normal
-  profiles. OwnTV recognizes adult content from provider category/folder names using common
+  profiles. BoxTV recognizes adult content from provider category/folder names using common
   multilingual markers such as `18+` and `XXX` (`Adult Swim` is exempt). IPTV formats have no
   dependable universal adult flag, so misleading or uncategorized provider items cannot always be
   recognized.
@@ -986,12 +986,12 @@ included in **Backup & Restore**.
   remember which of two screens a setting was on. The main Settings page keeps **Video player**; the
   quick-toggle chips above it still cover the most-used switches.
 - 🩺 **Error log** (App, the last row, after About) — the last crash plus the most recent playback
-  failures, newest first. **Export** writes them to `OwnTV-playback-report.txt` in **Downloads**, crash
+  failures, newest first. **Export** writes them to `owntv-playback-report.txt` in **Downloads**, crash
   first; attach that file when reporting a problem. A crash is saved as it happens, so it is still there
   after the app has closed itself. Searching Settings for *error* or *crash* opens this page directly.
 - 🌐 **Custom DNS** (Network → DNS) — use the TV’s normal DNS, choose Google, Cloudflare or Quad9,
   or enter your own DNS server / DNS‑over‑HTTPS address. Your enabled state and selected server are
-  saved immediately and restored after restarting OwnTV. **Test DNS** checks the current entry before
+  saved immediately and restored after restarting BoxTV. **Test DNS** checks the current entry before
   you rely on it.
 - 🔤 **Font customization** (Appearance) — open one popup to set main-app text from **60% to 140%** and
   popup text independently from **50% to 120%**, both in 5% steps, then choose separate fonts for the
@@ -1009,11 +1009,11 @@ included in **Backup & Restore**.
   with Backup & Restore. See **Remote shortcuts** above for the complete action and safety list.
 - 🚀 **App startup** — where each profile opens: **Home**, **Last channel** (auto‑plays the channel
   you last watched), **Live · Favorites** (lands you right inside the favourites list), or
-  **Specific channel**. The channel picker is searchable and D-pad friendly. OwnTV remembers a stable
+  **Specific channel**. The channel picker is searchable and D-pad friendly. BoxTV remembers a stable
   profile-specific channel reference (provider ID, then name, then the local row as a fallback), and
-  Backup & Restore carries it to another device. With one unlocked profile, OwnTV starts the channel
+  Backup & Restore carries it to another device. With one unlocked profile, BoxTV starts the channel
   immediately; with multiple profiles or a PIN lock, profile selection/authentication comes first.
-  A hidden, Kids-restricted, disconnected or missing channel is never auto-played; OwnTV opens Home
+  A hidden, Kids-restricted, disconnected or missing channel is never auto-played; BoxTV opens Home
   and shows a message instead.
 - 🗂️ **Browsing & lists** (Content) — six toggles, two for each of **Live TV / Movies / Series**.
   **Remember last category** (on) reopens the section on the category you left instead of *All*.
@@ -1028,7 +1028,7 @@ included in **Backup & Restore**.
   broadcasts stop juddering on a 60Hz panel. Works for Live TV and VOD on both engines, and never
   changes resolution. Streams that don't declare a frame rate (most live channels) are now **measured**,
   so it works there too; if a channel judders while the setting is off and your TV has a suitable mode,
-  OwnTV offers to turn it on — once ever. Because a measured rate wanders slightly, readings are pulled
+  BoxTV offers to turn it on — once ever. Because a measured rate wanders slightly, readings are pulled
   onto the nearest real frame rate and a second switch can't follow the first within five seconds — so
   one channel no longer blanks the picture several times over. Where the TV reports it (Android 12+), a
   refresh rate it can reach *without* blanking is preferred. Enable it only if your TV or receiver
@@ -1039,8 +1039,8 @@ included in **Backup & Restore**.
   resets the setting to Off once on those devices, warns before you switch it back on, and never offers
   to enable it for a juddering channel there. Turning it on anyway is fine — that choice is then left
   alone. **Your TV's own setting wins.** Android TV has its own *Match content frame rate* option
-  (Android 12+): set it to **Never** and OwnTV leaves the display alone whatever this setting says,
-  and stops offering to turn it on; set it to **Seamless only** and OwnTV restricts itself to changes
+  (Android 12+): set it to **Never** and BoxTV leaves the display alone whatever this setting says,
+  and stops offering to turn it on; set it to **Seamless only** and BoxTV restricts itself to changes
   your TV can make without a visible black gap. **Always** — and any TV without the option — behaves
   as described above.
 - 🧩 **Hardware decoder** (Video Player Settings) — hardware decoding is on for smooth 4K; switch to software
@@ -1066,13 +1066,13 @@ included in **Backup & Restore**.
   under a second, so the channel still starts instantly. Use it on a provider that freezes every few
   seconds. **Pre-buffer per playlist** right below it lets one troublesome playlist differ from the rest.
   Stream info's **Live buffer** row shows what the player actually applied. Some channels can't supply that
-  much video at once (a 4K feed on a provider with a short live window) — OwnTV notices after a few seconds
+  much video at once (a 4K feed on a provider with a short live window) — BoxTV notices after a few seconds
   and reopens just that channel without the pre-buffer, for the rest of the session. Separately, a channel
   that loads plenty of video but still never shows a picture (a provider-side timing fault, most often seen
   with **Prefer HLS** on) is now given up on after a few seconds rather than spinning, so it moves on to its
   original format or the compatibility player.
 - ⛔ **Give up on a channel after** (Video Player Settings → Live TV, **30 s** by default) — how long a
-  live channel may show nothing before OwnTV stops trying and tells you. Behind the scenes it works
+  live channel may show nothing before BoxTV stops trying and tells you. Behind the scenes it works
   through up to four player-and-format combinations, each with its own timeout, so a channel your
   provider has removed used to sit on black for about a minute and a half. Choose **15 / 30 / 60 s**, or
   **Never** to keep trying — worth it only on a provider whose channels genuinely take that long to
@@ -1108,7 +1108,7 @@ included in **Backup & Restore**.
   channel: **10 / 15 / 30 / 60 / 120 s** (default 30 s). Deliberately separate from Seek step — stepping
   through a film and stepping back through a live archive are different jobs.
 - 🎞️ **Deinterlacing** (Video Player Settings, **Off** by default) — smooths the comb‑shaped lines some
-  old interlaced channels show on movement. **It only does something when OwnTV draws the picture
+  old interlaced channels show on movement. **It only does something when BoxTV draws the picture
   itself** — hardware decoding off, or after a software fallback. On the normal direct‑to‑screen path
   the video reaches your TV untouched and no filter can run, so leave this off unless you have turned
   hardware decoding off for a channel that needs it.
@@ -1134,13 +1134,13 @@ included in **Backup & Restore**.
   (PGS/VOBSUB/DVB) are pictures and always render as authored.
 - 📤 **External player** (Video Player Settings) — opens a popup with **separate On/Off switches for
   Live TV, Movies and Series**, so you can send live channels to VLC (or MX Player, …) while keeping
-  movies in OwnTV, or any other mix. **Downloads** follow the Movies or Series switch, depending on
+  movies in BoxTV, or any other mix. **Downloads** follow the Movies or Series switch, depending on
   what was downloaded. Live TV is **off** by default. You can also play a **single item** externally
   without any setting: **long‑press OK** on a channel, movie or episode and choose **Play in external
-  player** (Downloads have an **External** button). Note: resume position, the OwnTV controls and
+  player** (Downloads have an **External** button). Note: resume position, the BoxTV controls and
   next/previous aren't available while an external app plays.
 - 📼 **Catch‑up** (Playback → Catch‑up) — the same popup that holds the catch‑up **timezone/offset** now
-  also has **Play catch‑up in**: **OwnTV player** (default), **External player**, or **Always ask**.
+  also has **Play catch‑up in**: **BoxTV player** (default), **External player**, or **Always ask**.
   With *Always ask*, pressing **Watch from start** on a recording asks which player to use each time.
 - 🌦️ **Weather** — its own submenu: **Show weather** (top‑bar chip on/off), **Custom location** (city or
   "lat,lon"; blank = auto‑detect — set this if a VPN shows the wrong city), and **Temperature unit**
@@ -1148,11 +1148,11 @@ included in **Backup & Restore**.
 - 🔊 **Surround sound** — three choices, answering *who decodes Dolby/DTS*. Press OK to cycle.
   - **Auto** (default, recommended) — try surround, and switch back to stereo automatically if your TV
     or soundbar turns out not to play it properly.
-  - **Stereo only** — OwnTV decodes everything and sends plain stereo. The right answer for **TV
+  - **Stereo only** — BoxTV decodes everything and sends plain stereo. The right answer for **TV
     speakers or a stereo soundbar**, and the one to pick if sound ever lags behind the picture.
   - **Surround** — send Dolby/DTS to a **real 5.1/7.1 receiver** to decode.
 
-  Whichever you pick, OwnTV watches the audio output: if your equipment accepts the sound and then goes
+  Whichever you pick, BoxTV watches the audio output: if your equipment accepts the sound and then goes
   silent, rejects the format, or keeps stuttering, it **falls back to stereo on its own**, tells you, and
   gets sound back in a few seconds. A gap in a *file's own* audio timing doesn't count — the player
   re‑syncs itself and you keep your surround. That safety net runs in **all three modes** and can't be
@@ -1196,10 +1196,10 @@ included in **Backup & Restore**.
   secrets are simply left out — so after restoring a passwordless backup you re-enter your playlist
   and proxy passwords, and any profile PINs.
 
-  **OwnTV never uses Android's automatic backup.** Google Drive backup and device-to-device transfer
+  **BoxTV never uses Android's automatic backup.** Google Drive backup and device-to-device transfer
   are both switched off for the app, because they would copy the raw database — playlist passwords and
   API keys included — with no backup password anywhere in the process. This screen is the only way
-  OwnTV data moves between devices, which is what makes the password promise above meaningful. Restoring a protected `.own` asks for the password **first**, then shows
+  BoxTV data moves between devices, which is what makes the password promise above meaningful. Restoring a protected `.own` asks for the password **first**, then shows
   what's inside; there is no Skip, since nothing can be restored without it. **Older `.json` backups
   still restore** — those ask for the password after you pick the sections, and **Skip** restores
   everything except the saved passwords, as before. **Restore merges — it never deletes your existing profiles or
@@ -1215,7 +1215,7 @@ included in **Backup & Restore**.
   global **Live TV** and **Movies & Series player** choices, **Quick** pinned rows and order, all four
   arranged **long‑press menus**, and which **profile you were using**,
   so a restored setup behaves exactly like the original. Older backup files still restore fine — anything
-  they don't contain just keeps its default. (An older OwnTV version cannot read a new `.own` file, so keep
+  they don't contain just keeps its default. (An older BoxTV version cannot read a new `.own` file, so keep
   a `.json` backup if you plan to go back to one.) **Move a backup between TVs over Wi‑Fi:** choose **Restore
   from another device** (also offered in the setup wizard) to show a PIN + QR — a phone, tablet or computer on the
   same network uploads a backup file straight to the TV, which then runs the normal restore. **Send to
@@ -1224,18 +1224,18 @@ included in **Backup & Restore**.
 - 🧹 **Clear watch history** — wipe a profile's recently‑watched / continue rows.
 - 📥 **Downloads** — download movies/episodes for offline play; pick the **Download folder** (app storage or
   external). To browse outside app storage, choose **Grant full storage access** in the folder picker — it
-  opens OwnTV's app-settings page where you enable **Allow management of all files** (on Android 10 and
+  opens BoxTV's app-settings page where you enable **Allow management of all files** (on Android 10 and
   below a normal permission dialog appears instead), then press Back to return to the picker.
 
 ---
 
 ## 🛠️ Building your own custom M3U playlist
 
-Making your own `.m3u`/`.m3u8` by hand (or with a script)? OwnTV decides which tab each entry lands in
+Making your own `.m3u`/`.m3u8` by hand (or with a script)? BoxTV decides which tab each entry lands in
 **purely from the `#EXTINF` line** — the tag you put on it, not the file it points to. Get the line right
 and your content sorts itself into **Live TV**, **Movies** or **Series** automatically.
 
-**The rule OwnTV uses (in order):**
+**The rule BoxTV uses (in order):**
 
 1. If the entry is tagged **series** → it goes to the **Series** tab.
 2. Otherwise, if it's tagged as a **movie/VOD** → it goes to the **Movies** grid.
@@ -1305,7 +1305,7 @@ http://your-server/movie/inception.mkv
 ### Series example — this is the important one
 
 Tag each **episode line** with `type="series"`, and put the **season/episode marker in the Display Name**.
-OwnTV reads the marker to group episodes into shows, seasons and episodes:
+BoxTV reads the marker to group episodes into shows, seasons and episodes:
 
 ```
 #EXTINF:-1 type="series" group-title="Drama",Stranger Things S01E01
@@ -1343,11 +1343,11 @@ http://your-server/series/st-s02e01.mkv
 - Audio out of sync on a VOD? **Audio → A/V sync** and nudge ± until lips match — then **Remember this
   delay** if it is always that title.
 - **Update says the download didn't finish, or there isn't enough space?** In‑app updates need room for
-  the new version twice over (about 120 MB free). Clear some storage and press Try again — OwnTV now
+  the new version twice over (about 120 MB free). Clear some storage and press Try again — BoxTV now
   refuses a half‑finished download instead of handing it to Android, which used to show only
   "App not installed".
 - **Guide looks blank when you first open it?** (especially with catch‑up channels) Try: **Settings → EPG** → tap Edit → delete your EPG source(s), then **add them again** and sync fresh. The v4.0.0 update changed how EPG loads, and old cached data needs to be cleared and reimported. Once done, the guide displays immediately.
 
 ---
-*OwnTV is free, open‑source and ad‑free, forever. Found something confusing or missing from this guide?
+*BoxTV is free, open‑source and ad‑free, forever. Found something confusing or missing from this guide?
 Open an issue on GitHub.*

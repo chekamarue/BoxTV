@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="extras/logo.png" alt="OwnTV" width="360">
+  <img src="extras/logo.png" alt="BoxTV" width="360">
 </p>
 
 <p align="center">
@@ -14,27 +14,24 @@
   <img alt="Player" src="https://img.shields.io/badge/engines-libmpv%20%2B%20ExoPlayer-FB8C00">
   <img alt="License" src="https://img.shields.io/badge/license-GPLv3-blue">
   <img alt="Built with the help of AI" src="https://img.shields.io/badge/built%20with-the%20help%20of%20AI-8A2BE2">
-  <a href="https://hosted.weblate.org/engage/owntv/">
-    <img alt="Translation status" src="https://hosted.weblate.org/widget/owntv/svg-badge.svg">
-  </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ahXN00/OwnTV/actions/workflows/android.yml">
-    <img alt="Android CI" src="https://github.com/ahXN00/OwnTV/actions/workflows/android.yml/badge.svg">
+  <a href="https://github.com/chekamarue/BoxTV/actions/workflows/android.yml">
+    <img alt="Android CI" src="https://github.com/chekamarue/BoxTV/actions/workflows/android.yml/badge.svg">
   </a>
 </p>
 
 ---
 
-OwnTV is a native **Android TV** IPTV **player** built with Kotlin, Jetpack Compose for TV, and a
+BoxTV is a native **Android TV** IPTV **player** built with Kotlin, Jetpack Compose for TV, and a
 **dual playback engine** — **libmpv (FFmpeg)** for movies/series and maximum compatibility, **ExoPlayer
 (Media3)** for near-instant Live TV. It's a *player only* — you bring your own Xtream login, M3U playlist
 (by **URL or a local `.m3u`/`.m3u8` file** on the device), or **Stalker/Ministra portal (Portal URL + MAC,
-with optional Serial Number, Device IDs, and Signature)**, and OwnTV gives you a fast, modern,
+with optional Serial Number, Device IDs, and Signature)**, and BoxTV gives you a fast, modern,
 remote-first way to browse and watch them.
 
-> ⚠️ OwnTV does **not** provide any channels, playlists, subscriptions, streams, or media content.
+> ⚠️ BoxTV does **not** provide any channels, playlists, subscriptions, streams, or media content.
 > You are responsible for adding your own legally accessible sources.
 
 This is an **open-source** project — the code is original (not derived from any other app) and was
@@ -51,13 +48,8 @@ targets **Android TV only** (leanback launcher, D-pad-first UI).
 
 ## 💬 Community
 
-Questions, ideas, bug reports — or just want to follow along? **Join the OwnTV Telegram group:**
-
-### 👉 [t.me/owntvplayer](https://t.me/owntvplayer)
-
-Scan to join from your phone:
-
-<a href="https://t.me/owntvplayer"><img src="extras/telegram_qr_code.jpg" alt="Scan to join the OwnTV Telegram group" width="170"></a>
+Questions, ideas, or bug reports — open an issue or pull request on
+[**GitHub**](https://github.com/chekamarue/BoxTV/issues).
 
 ---
 
@@ -169,7 +161,7 @@ More in **[extras/screenshots/](extras/screenshots/)** — playlist management, 
 | Images | Coil 3.6.0 |
 | Preferences | DataStore |
 
-`minSdk 26`, `targetSdk 36`, `compileSdk 37`, `applicationId tv.own.owntv`.
+`minSdk 26`, `targetSdk 36`, `compileSdk 37`, `applicationId com.boxtv`.
 
 > **Build note:** there is no `kotlin-android` plugin. AGP 9 ships its own Kotlin, but the Compose
 > compiler plugin pulls the Kotlin Gradle plugin up to the `kotlin` version pinned in
@@ -201,8 +193,8 @@ backup, settings storage, the playback engines and every translated string — l
 core library that a future mobile app will share.
 
 ```
-OwnTV/  (this repo)
-tv.own.owntv/
+BoxTV/  (this repo)
+com.boxtv/
 ├── player/      the TV player HUD, surfaces and mini-player
 ├── ui/          theme + reusable components (focus surface, cards, state views, avatars)
 ├── features/    setup, shell, live, movies, series, search, downloads, epg, profiles, settings
@@ -215,35 +207,31 @@ OwnTV_Core/  (separate repository, published as tv.own.owntv:core / :player-core
 
 ## 📚 Docs & design (`extras/`)
 
-- 📄 **[Complete Feature Document](extras/OwnTV_Complete_Brief_Plan_With_Logo.docx)** — the full
+- 📄 **[BoxTV Product Brief](extras/BoxTV_Master_Product_Brief.docx)** — the full
   as-built feature reference: playback, browse, EPG, profiles, architecture, and tech stack.
 - 📺 **[Player design reference](extras/player.html)** — an interactive Material 3 mockup of the player UI.
-- 🖼️ `extras/logo.png` — the OwnTV logo.
+- 🖼️ `extras/logo.png` — the BoxTV logo.
 
 ## 📥 Installing (Fire TV / Android TV)
 
-Grab the signed APK from the [**latest release**](https://github.com/ahXN00/OwnTV/releases/latest) and
+Grab the signed APK from the [**latest release**](https://github.com/chekamarue/BoxTV/releases/latest) and
 sideload it. A fixed link always points at the newest signed build:
 
 ```
-https://github.com/ahXN00/OwnTV/releases/latest/download/OwnTV.apk
+https://github.com/chekamarue/BoxTV/releases/latest/download/BoxTV.apk
 ```
 
-- **Fire TV** — install the **Downloader** app (by AFTVnews) from the Amazon Appstore, then enter the
-  **Downloader code `4308278`** (or [`aftv.news/4308278`](https://aftv.news/4308278), which always
-  points at the latest signed `OwnTV.apk`). Enable *Apps from Unknown Sources* if prompted.
-- **Android TV / Google TV** — the **Downloader** app is also on Google Play, so the same code
-  **`4308278`** works here too. (If Downloader doesn't show in search, open the Play Store on the TV —
-  you can reach it via *Settings → Apps → See all apps → Show system apps → Google Play Store* — and
-  install it from there.) Or just sideload the APK with your tool of choice (*Send files to TV*, a USB
-  drive, or `adb install OwnTV.apk`).
+- **Fire TV / Android TV / Google TV** — install the **Downloader** app (by AFTVnews, on both the
+  Amazon Appstore and Google Play) and enter the full `BoxTV.apk` link above (there is no short
+  Downloader code for BoxTV yet). Or sideload with *Send files to TV*, a USB drive, or `adb install BoxTV.apk`.
+  Enable *Install unknown apps* / *Apps from Unknown Sources* when prompted.
 
-> Only install the APK from this repository's official Releases (or the `…/releases/latest/download/OwnTV.apk`
+> Only install the APK from this repository's official Releases (or the `…/releases/latest/download/BoxTV.apk`
 > link above). It's the build signed by this project's CI — third-party re-hosts aren't endorsed.
 >
-> Releases ship **two APKs**: `OwnTV-vX.X.X.apk` / `OwnTV.apk` (arm: `arm64-v8a` + `armeabi-v7a` — for
-> all real Fire TV / Android TV devices, and what the Downloader code fetches), and
-> `OwnTV-x86_64-vX.X.X.apk` (for emulators / rare Intel boxes). Real devices always want the arm build.
+> Releases ship **two ABI builds**: `BoxTV-vX.X.X.apk` / `BoxTV.apk` (arm: `arm64-v8a` + `armeabi-v7a` — for
+> nearly all real Fire TV / Android TV devices), and `BoxTV-x86_64-vX.X.X.apk` (for x86_64 emulators /
+> rare Intel boxes). Real devices almost always want the arm build.
 
 ## 🛠️ Building & running
 
@@ -261,7 +249,7 @@ https://github.com/ahXN00/OwnTV/releases/latest/download/OwnTV.apk
 - A build target: either a real **Android TV / Fire TV** device (with USB or wireless debugging turned on), or an **Android TV emulator** created from Android Studio's Device Manager.
 
 **Steps**
-1. **Get the code** — click the green **Code** button on GitHub → *Download ZIP* (and unzip it), or run `git clone https://github.com/ahXN00/OwnTV.git`.
+1. **Get the code** — click the green **Code** button on GitHub → *Download ZIP* (and unzip it), or run `git clone https://github.com/chekamarue/BoxTV.git`.
 2. **Let Gradle read the core library** — create a [personal access token (classic)](https://github.com/settings/tokens) with the single scope **`read:packages`**, then add it to `~/.gradle/gradle.properties` (`C:\Users\<you>\.gradle\gradle.properties` on Windows) — never inside the project:
    ```properties
    gpr.user=your-github-username
@@ -276,6 +264,13 @@ https://github.com/ahXN00/OwnTV/releases/latest/download/OwnTV.apk
 
 **Prefer the command line?** From the project folder run `./gradlew assembleDebug` (use `gradlew.bat assembleDebug` on Windows). The APK lands in `app/build/outputs/apk/`.
 
+**Release signing (needed for in-app updates):** `assembleRelease` signs only when `KEYSTORE_FILE`,
+`KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` are set (as environment variables or as
+`boxtv.keystoreFile` / `boxtv.keystorePassword` / `boxtv.keyAlias` / `boxtv.keyPassword` in
+`~/.gradle/boxtv-signing.properties`). CI releases use the `KEYSTORE_BASE64` secret plus those three
+password/alias secrets. Every BoxTV release you publish must use the **same signing key** — Android
+(and `BoxTVUpdateManager`) refuses updates signed by a different key.
+
 **First launch** — choose the app language (or keep **System default**) before pressing **Get Started**. The modern four-page onboarding then takes you through the disclaimer, profile/backup choice, and adding a source (M3U, Xtream, or Stalker/MAC portal). You can also restore a local backup or send one from another device. Change the interface language later under **Settings → Look & Feel → Language**; this is separate from the TMDB metadata-language setting. After a source imports, browse from the sidebar and open the **Guide** for the EPG.
 
 **Tested on:** a real **TCL Google TV**, and the **Android Studio emulator** (both the Android TV and Google TV system images).
@@ -286,9 +281,13 @@ Contributions, bug reports, and ideas are welcome — open an issue or a pull re
 project's player-only, bring-your-own-source positioning, and match the existing code style.
 
 <!-- i18n-contribution:start -->
-## Help translate OwnTV
+## Help translate BoxTV
 
-If your language is already available, contribute interface translations across OwnTV's six Android resource components on [Hosted Weblate](https://hosted.weblate.org/projects/owntv/). If it is not listed, [open a language request ticket](https://github.com/ahXN00/OwnTV/issues/new?template=feature_request.yml&title=%5BLanguage%5D%20Add%20) first. A maintainer will review the request, register the locale, and prepare its base translation files on Hosted Weblate. Once the language appears on Hosted Weblate, you can start translating it there. The strings themselves live in [OwnTV's core library repository](https://github.com/ahXN00/OwnTV_Core), together with the language contributor guide covering identifiers, validation, and promotion policy.
+Interface strings and translations live in BoxTV's shared core library
+([OwnTV_Core](https://github.com/ahXN00/OwnTV_Core), published as `tv.own.owntv:core`), which holds the
+resource files and contributor guide. If your language is missing from BoxTV's language picker,
+[open a language request on chekamarue/BoxTV](https://github.com/chekamarue/BoxTV/issues/new?template=feature_request.yml&title=%5BLanguage%5D%20Add%20)
+and a maintainer can review it and prepare its base translation files.
 <!-- i18n-contribution:end -->
 
 
@@ -327,7 +326,7 @@ Thank you to all their maintainers. See each project for its own license.
 
 ## ⚖️ Legal
 
-OwnTV is a media **player** only. It ships with no channels, playlists, subscriptions, or content, and
+BoxTV is a media **player** only. It ships with no channels, playlists, subscriptions, or content, and
 does not endorse or facilitate access to unauthorized streams. Users are solely responsible for the
 sources they add and for complying with the laws and rights that apply to them.
 
@@ -335,10 +334,10 @@ sources they add and for complying with the laws and rights that apply to them.
 
 Released under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE).
 
-In short: you're free to use, study, modify, and redistribute OwnTV, including commercially — but any
+In short: you're free to use, study, modify, and redistribute BoxTV, including commercially — but any
 redistributed version (including forks and commercial products built on it) must also be licensed under
 GPLv3 and its source made available.
 
 ---
 
-<sub>OwnTV is an open-source, player-only project, built with the help of AI.</sub>
+<sub>BoxTV is an open-source, player-only project, built with the help of AI.</sub>

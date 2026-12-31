@@ -1,4 +1,4 @@
-# OwnTV TV app — i18n checks
+# BoxTV TV app — i18n checks
 
 **The strings themselves are not in this repository.** Every `strings*.xml`, the language catalogue
 that owns them, the Weblate integration and the translator guide live in the core library repo:
@@ -32,7 +32,7 @@ merge-base comparison and nothing else. Two failure kinds, two fixes:
 ```sh
 # UNCLASSIFIED — a literal exists in code but in neither reviewed file.
 python3 tools/i18n/check_hardcoded_strings.py classify-safe \
-    --path app/src/main/java/tv/own/owntv/example.kt --text 'SELECT 1' --category sql
+    --path app/src/main/java/com/boxtv/example.kt --text 'SELECT 1' --category sql
 
 # STALE CLASSIFICATION — a classified literal was edited or deleted in code.
 python3 tools/i18n/check_hardcoded_strings.py prune-safe

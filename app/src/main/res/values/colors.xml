@@ -2,6 +2,6 @@
 <resources>
     <!-- Launch-window background. Matches DarkBackground (#040E0B, Option A) so cold start is seamless (Phase 0). -->
     <color name="owntv_window_bg">#040e0b</color>
-    <!-- Adaptive launcher icon background. -->
-    <color name="owntv_icon_bg">#050914</color>
+    <!-- Adaptive launcher icon background (matches the BoxTV icon's navy field). -->
+    <color name="owntv_icon_bg">#18244A</color>
 </resources>
