@@ -13,24 +13,12 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
-    inputs:
-      force_core_source:
-        description: 'Build core from source, as a fork pull request does (ignores GPR_TOKEN)'
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: write   # required so tag builds can create a Release
 
-# Resolving tv.own.owntv:core and :player-core from GitHub Packages. The registry belongs to a
-# DIFFERENT repository (ahXN00/OwnTV_Core) and the built-in GITHUB_TOKEN is scoped to this one — so a
-# personal access token with read:packages is required, stored as the GPR_TOKEN secret. That repo is
-# public; GitHub's Maven registry demands a login even for public packages, which is why the token is
-# needed at all. Every Gradle step needs it, hence workflow level rather than per job.
-#
-# A fork pull request gets no secrets, so GPR_TOKEN is empty there and this resolution cannot work.
-# The resolve-core action below covers that case by building core from source instead.
+# BoxTV builds the pinned public OwnTV_Core tag from source because this fork's token cannot read
+# the upstream GitHub Packages registry. The resolve-core action provides the matching composite.
 env:
   GITHUB_ACTOR: ${{ github.actor }}
   GPR_TOKEN: ${{ secrets.GPR_TOKEN }}
@@ -121,7 +109,7 @@ jobs:
       - name: Resolve core
         uses: ./.github/actions/resolve-core
         with:
-          force-source-build: ${{ inputs.force_core_source || false }}
+          force-source-build: true
 
       # One variant, not `test`/`lint` across every flavor: standard+debug is the variant the JVM
       # tests are written against, and the ABI flavors differ only in the packaged native libs.
@@ -175,7 +163,7 @@ jobs:
       - name: Resolve core
         uses: ./.github/actions/resolve-core
         with:
-          force-source-build: ${{ inputs.force_core_source || false }}
+          force-source-build: true
 
       - name: Compute version (from the git tag on releases)
         id: ver

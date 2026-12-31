@@ -31,19 +31,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      force_core_source:
-        description: 'Build core from source, as a fork pull request does (ignores GPR_TOKEN)'
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
 
-# The pseudo job assembles APKs, so it resolves core from the GitHub Packages registry of
-# ahXN00/OwnTV_Core — see the note in android.yml, including what happens on a fork pull request,
-# where this secret is empty.
+# The pseudo job assembles APKs using the pinned OwnTV_Core source composite; see android.yml.
 env:
   GITHUB_ACTOR: ${{ github.actor }}
   GPR_TOKEN: ${{ secrets.GPR_TOKEN }}
@@ -116,7 +108,7 @@ jobs:
       - name: Resolve core
         uses: ./.github/actions/resolve-core
         with:
-          force-source-build: ${{ inputs.force_core_source || false }}
+          force-source-build: true
       - name: Assemble standard debug + release APKs
         run: ./gradlew :app:assembleStandardDebug :app:assembleStandardRelease --console=plain
       - name: Verify pseudolocale packaging
