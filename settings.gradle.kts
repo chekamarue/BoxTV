@@ -44,7 +44,8 @@ dependencyResolutionManagement {
 // because OwnTV_Core publishes under the same group and artifact ids this app asks for. CI leaves
 // owntv.corePath unset and resolves the pinned version instead.
 // Set it in ~/.gradle/gradle.properties, never here:  owntv.corePath=/path/to/OwnTV_Core
-providers.gradleProperty("owntv.corePath").orNull?.takeIf { it.isNotBlank() }?.let { includeBuild(it) }
+providers.gradleProperty("owntv.corePath").orElse(providers.environmentVariable("OWNTV_CORE_PATH"))
+    .orNull?.takeIf { it.isNotBlank() }?.let { includeBuild(it) }
 
 rootProject.name = "BoxTV"
 include(":app")

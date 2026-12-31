@@ -69,4 +69,5 @@ runs:
         # writing it into a checked-in file would follow the branch into a merge.
         mkdir -p "$HOME/.gradle"
         echo "owntv.corePath=$DEST" >> "$HOME/.gradle/gradle.properties"
+        echo "OWNTV_CORE_PATH=$DEST" >> "$GITHUB_ENV"
         echo "owntv.corePath=$DEST"
