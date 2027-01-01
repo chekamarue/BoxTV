@@ -107,6 +107,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # CI restored a polluted Gradle state cache with bad resource-transform outputs.
+          cache-disabled: true
 
       - name: Resolve core
         uses: ./.github/actions/resolve-core
@@ -159,6 +162,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # CI restored a polluted Gradle state cache with bad resource-transform outputs.
+          cache-disabled: true
 
       - name: Resolve core
         uses: ./.github/actions/resolve-core
@@ -221,6 +227,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # CI restored a polluted Gradle state cache with bad resource-transform outputs.
+          cache-disabled: true
 
       - name: Resolve core
         uses: ./.github/actions/resolve-core
