@@ -43,6 +43,8 @@
 1	file-path	app/src/main/java/com/boxtv/OwnTVApp.kt	image_cache
 1	performance	app/src/main/java/com/boxtv/OwnTVApp.kt	koin-started
 3	empty	app/src/main/java/com/boxtv/core/i18n/LocalizedContent.kt	\0
+1	log	app/src/main/java/com/boxtv/core/i18n/LocalizedContent.kt	LocalizedContent
+1	log	app/src/main/java/com/boxtv/core/i18n/LocalizedContent.kt	Script-family switch to $current ignored: no Activity in context chain
 1	assertion	app/src/main/java/com/boxtv/features/customize/CustomizeItemsViewModel.kt	EPISODE not applicable
 2	assertion	app/src/main/java/com/boxtv/features/customize/CustomizeItemsViewModel.kt	EPISODE not applicable to category items
 3	empty	app/src/main/java/com/boxtv/features/customize/CustomizeScreen.kt	\0
@@ -399,7 +401,7 @@
 2	locale	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	rus
 2	locale	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	spa
 2	locale	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	tur
-4	preference-key	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	vp_afr
+5	preference-key	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	vp_afr
 4	preference-key	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	vp_audio_lang
 4	preference-key	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	vp_audio_sync
 3	preference-key	app/src/main/java/com/boxtv/features/settings/VideoPlayerSettingsScreen.kt	vp_autoplay
@@ -648,6 +650,9 @@
 1	technical	app/src/main/java/com/boxtv/player/PlayerHudControls.kt	liveDot
 1	technical	app/src/main/java/com/boxtv/player/PlayerHudControls.kt	liveDotAlpha
 1	technical	app/src/main/java/com/boxtv/player/PlayerHudControls.kt	toolPadding
+1	file-path	app/src/main/java/com/boxtv/ui/components/BackgroundImageChooserDialog.kt	${dest.name}.tmp
+1	technical	app/src/main/java/com/boxtv/ui/components/BackgroundImageChooserDialog.kt	Failed to create background directory
+1	technical	app/src/main/java/com/boxtv/ui/components/BackgroundImageChooserDialog.kt	Failed to install background image
 1	file-path	app/src/main/java/com/boxtv/ui/components/BackgroundImageChooserDialog.kt	background_${System.currentTimeMillis()}.$ext
 1	file-path	app/src/main/java/com/boxtv/ui/components/BackgroundImageChooserDialog.kt	png
 1	performance	app/src/main/java/com/boxtv/ui/components/FocusableSurface.kt	focusContainer
