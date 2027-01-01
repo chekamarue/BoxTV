@@ -344,7 +344,37 @@ tasks.named("preBuild") { dependsOn(verifyI18nLiterals) }
 // Same idea for the app's own strings.xml: a key added to values/ and nowhere else renders English
 // in the other packaged locales, which no Kotlin-side check can see. CI enforces it too; this only
 // moves the failure to the machine that made the edit.
-val verifyLocaleCoverage = tasks.register("verifyLocaleCoverage") {
+abstract class VerifyLocaleCoverage : DefaultTask() {
+    @get:Inject
+    abstract val execOps: ExecOperations
+
+    @TaskAction
+    fun verify() {
+        // Same interpreter lookup as the literal check above — a missing Python warns, never blocks.
+        val python = listOf("python", "python3").firstOrNull { candidate ->
+            runCatching {
+                execOps.exec {
+                    commandLine(candidate, "--version")
+                    isIgnoreExitValue = true
+                }.exitValue == 0
+            }.getOrDefault(false)
+        }
+        if (python == null) {
+            logger.warn("\n  WARNING: Python was not found, so the locale coverage check did not run.\n")
+            return
+        }
+        val result = execOps.exec {
+            workingDir = project.rootDir
+            commandLine(python, "tools/i18n/check_locale_coverage.py")
+            isIgnoreExitValue = true
+        }
+        if (result.exitValue != 0) {
+            throw GradleException("Locale coverage check failed — see the report above.")
+        }
+    }
+}
+
+val verifyLocaleCoverage = tasks.register<VerifyLocaleCoverage>("verifyLocaleCoverage") {
     group = "verification"
     description = "Fails the build when an app string is missing from a packaged locale."
     inputs.files(
@@ -354,30 +384,6 @@ val verifyLocaleCoverage = tasks.register("verifyLocaleCoverage") {
     // Always runs: the check is seconds long and a stale UP-TO-DATE verdict on a res/ edit is
     // worse than the small cost.
     outputs.upToDateWhen { false }
-    doLast {
-        val python = listOf("python", "python3").firstOrNull { candidate ->
-            runCatching {
-                project.exec {
-                    commandLine(candidate, "--version")
-                    isIgnoreExitValue = true
-                }.exitValue
-            }.getOrDefault(-1) == 0
-        }
-        if (python == null) {
-            // Same trade-off as the literal check above: never block a build on a missing
-            // interpreter. CI still enforces it, so the worst case is a late failure.
-            logger.warn("\n  WARNING: Python was not found, so the locale coverage check did not run.\n")
-            return@doLast
-        }
-        val result = project.exec {
-            workingDir = rootProject.projectDir
-            commandLine(python, "tools/i18n/check_locale_coverage.py")
-            isIgnoreExitValue = true
-        }
-        if (result.exitValue != 0) {
-            throw GradleException("Locale coverage check failed — see the report above.")
-        }
-    }
 }
 tasks.named("preBuild") { dependsOn(verifyLocaleCoverage) }
 
