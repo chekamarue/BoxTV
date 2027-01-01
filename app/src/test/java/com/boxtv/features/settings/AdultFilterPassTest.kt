@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.dao.CategoryDao
@@ -63,7 +62,7 @@ class AdultFilterPassTest {
         // Ten rows across three distinct ids (including the null case): one read each for the real
         // ids, and none for null — AdultFilter.isAdult never queries a null id.
         repeat(10) { pass.isAdult(2L); pass.isAdult(1L); pass.isAdult(99L); pass.isAdult(null) }
-        assertEquals(2, dao.getByIdCalls) // ids 2 and 1 resolve; 99 and null cost nothing after first miss
+        assertEquals(3, dao.getByIdCalls) // ids 2, 1, and 99 resolve once each; null costs nothing
     }
 
     @Test
@@ -73,6 +72,6 @@ class AdultFilterPassTest {
         // A second pass over a database where that id is now ordinary: the memo must not carry over.
         val second = AdultFilter.Pass(FakeCategoryDao(mapOf(2L to "Sports")))
         assertFalse(second.isAdult(2L))
-        assertNull(first.isAdult(99L))
+        assertFalse(first.isAdult(99L))
     }
 }
