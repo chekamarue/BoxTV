@@ -589,84 +589,84 @@ class MovieViewModel(
 
     suspend fun play(movie: MovieEntity, startPositionMs: Long = 0): Boolean {
         val pid = currentProfileId()
-            if (pid != null && hideAdultContent.value && isAdultCategory(movie.categoryId)) return false
-            if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return false
-            // External player (global toggle): hand the stream URL to an external app and skip the
-            // in-app engine entirely. History is still recorded (recently-watched); resume position
-            // and the playing-movie HUD/progress tick are intentionally not — the external app owns
-            // playback and OwnTV can't observe it.
-            // #115 — a protected item cannot go to an external player: no standard intent extra
-            // carries a licence URL, so the other app would open it and fail on the first segment.
-            // Play it here instead, where the licence request can actually be made.
-            if (settings.externalPlayerMovies.first() && movie.drmConfig == null) {
-                Log.d(TAG, "play movieId=${movie.id} -> external player")
-                val url = resolvedUrlOrNull(movie) ?: return false
-                externalPlayerLauncher.launch(
-                    url = url,
-                    title = movie.name,
-                    userAgent = sourceDao.getById(movie.sourceId)?.userAgent,
-                    httpHeaders = movie.httpHeaders,
-                )
-                if (pid != null) {
-                    runCatching {
-                        historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
-                    }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
-                }
-                return true
-            }
-            val source = sourceDao.getById(movie.sourceId)
-            val sourceUa = source?.userAgent
-            // Stalker: mint the playable URL right before playback (create_link, type=vod). The stored
-            // streamUrl stays the cmd — it's the item's identity (engine pins, downloads, history).
-            val playUrl = if (streamUrlResolver.needsResolve(source)) {
-                try {
-                    streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true)
-                } catch (e: Exception) {
-                    Log.w(TAG, "stalker resolve failed movieId=${movie.id}", e)
-                    return false
-                }
-            } else {
-                movie.streamUrl
-            }
-            Log.d(TAG, "play movieId=${movie.id} profile=$pid startPositionMs=$startPositionMs")
-            val pinKey = tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId)
-            player.play(
-                playUrl,
+        if (pid != null && hideAdultContent.value && isAdultCategory(movie.categoryId)) return false
+        if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return false
+        // External player (global toggle): hand the stream URL to an external app and skip the
+        // in-app engine entirely. History is still recorded (recently-watched); resume position
+        // and the playing-movie HUD/progress tick are intentionally not — the external app owns
+        // playback and OwnTV can't observe it.
+        // #115 — a protected item cannot go to an external player: no standard intent extra
+        // carries a licence URL, so the other app would open it and fail on the first segment.
+        // Play it here instead, where the licence request can actually be made.
+        if (settings.externalPlayerMovies.first() && movie.drmConfig == null) {
+            Log.d(TAG, "play movieId=${movie.id} -> external player")
+            val url = resolvedUrlOrNull(movie) ?: return false
+            externalPlayerLauncher.launch(
+                url = url,
                 title = movie.name,
-                year = movie.year?.toString(),
-                isLive = false,
-                startPositionMs = startPositionMs,
-                userAgent = sourceUa,
+                userAgent = sourceDao.getById(movie.sourceId)?.userAgent,
                 httpHeaders = movie.httpHeaders,
-                drmConfig = movie.drmConfig,
-                // P6 — engine pins key on this, not on playUrl (a Stalker playUrl is minted per play).
-                contentKey = pinKey,
-                // F12 — a Stalker create_link URL dies before a long film ends; give the player a way to
-                // mint a fresh one instead of retrying the expired link. Null for M3U/Xtream, which also
-                // clears any provider the previous item left on the player.
-                reconnectProvider = if (streamUrlResolver.needsResolve(source)) {
-                    tv.own.owntv.core.stalker.ReconnectUrlProvider {
-                        runCatching { streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true) }
-                            .onFailure { Log.w(TAG, "stalker VOD reconnect resolve failed movieId=${movie.id}", it) }
-                            .getOrNull()
-                    }
-                } else null,
             )
-            _playingMovie.value = movie
-            playingRef = pid?.let { PlayingRef(movie, it, pinKey) }
-            // Enable the player's OpenSubtitles search for this movie (subtitle plan §4). tmdbId is
-            // resolved from the metadata cache when available (review R7) for a stronger match.
-            if (pid != null) {
-                val tmdbId = runCatching { metadata.resolveMovie(movie)?.tmdbId?.toLong() }.getOrNull()
-                subtitleController.setMovie(pid, movie, tmdbId)
-            }
             if (pid != null) {
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
-                }.onFailure { t ->
-                    Log.w(TAG, "play history record failed movieId=${movie.id} profile=$pid", t)
-                }
+                }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
             }
+            return true
+        }
+        val source = sourceDao.getById(movie.sourceId)
+        val sourceUa = source?.userAgent
+        // Stalker: mint the playable URL right before playback (create_link, type=vod). The stored
+        // streamUrl stays the cmd — it's the item's identity (engine pins, downloads, history).
+        val playUrl = if (streamUrlResolver.needsResolve(source)) {
+            try {
+                streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true)
+            } catch (e: Exception) {
+                Log.w(TAG, "stalker resolve failed movieId=${movie.id}", e)
+                return false
+            }
+        } else {
+            movie.streamUrl
+        }
+        Log.d(TAG, "play movieId=${movie.id} profile=$pid startPositionMs=$startPositionMs")
+        val pinKey = tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId)
+        player.play(
+            playUrl,
+            title = movie.name,
+            year = movie.year?.toString(),
+            isLive = false,
+            startPositionMs = startPositionMs,
+            userAgent = sourceUa,
+            httpHeaders = movie.httpHeaders,
+            drmConfig = movie.drmConfig,
+            // P6 — engine pins key on this, not on playUrl (a Stalker playUrl is minted per play).
+            contentKey = pinKey,
+            // F12 — a Stalker create_link URL dies before a long film ends; give the player a way to
+            // mint a fresh one instead of retrying the expired link. Null for M3U/Xtream, which also
+            // clears any provider the previous item left on the player.
+            reconnectProvider = if (streamUrlResolver.needsResolve(source)) {
+                tv.own.owntv.core.stalker.ReconnectUrlProvider {
+                    runCatching { streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true) }
+                        .onFailure { Log.w(TAG, "stalker VOD reconnect resolve failed movieId=${movie.id}", it) }
+                        .getOrNull()
+                }
+            } else null,
+        )
+        _playingMovie.value = movie
+        playingRef = pid?.let { PlayingRef(movie, it, pinKey) }
+        // Enable the player's OpenSubtitles search for this movie (subtitle plan §4). tmdbId is
+        // resolved from the metadata cache when available (review R7) for a stronger match.
+        if (pid != null) {
+            val tmdbId = runCatching { metadata.resolveMovie(movie)?.tmdbId?.toLong() }.getOrNull()
+            subtitleController.setMovie(pid, movie, tmdbId)
+        }
+        if (pid != null) {
+            runCatching {
+                historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
+            }.onFailure { t ->
+                Log.w(TAG, "play history record failed movieId=${movie.id} profile=$pid", t)
+            }
+        }
         return true
     }
 
