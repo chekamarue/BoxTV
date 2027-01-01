@@ -363,12 +363,17 @@ abstract class VerifyLocaleCoverage : DefaultTask() {
             logger.warn("\n  WARNING: Python was not found, so the locale coverage check did not run.\n")
             return
         }
+        val output = ByteArrayOutputStream()
         val result = execOps.exec {
             workingDir = project.rootDir
             commandLine(python, "tools/i18n/check_locale_coverage.py")
+            environment("PYTHONIOENCODING", "utf-8")
             isIgnoreExitValue = true
+            standardOutput = output
+            errorOutput = output
         }
         if (result.exitValue != 0) {
+            logger.error(output.toString(Charsets.UTF_8))
             throw GradleException("Locale coverage check failed — see the report above.")
         }
     }
