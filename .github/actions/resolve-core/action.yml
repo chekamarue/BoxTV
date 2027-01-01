@@ -71,3 +71,12 @@ runs:
         echo "owntv.corePath=$DEST" >> "$HOME/.gradle/gradle.properties"
         echo "OWNTV_CORE_PATH=$DEST" >> "$GITHUB_ENV"
         echo "owntv.corePath=$DEST"
+
+        # BoxTV-only core fix: isOnlineNow() trusts NET_CAPABILITY_VALIDATED, which is really
+        # "Google's connectivity-check server answered". TVs with ad-blocking DNS or lazy firmware
+        # never complete that check, so every M3U/Stalker import was refused as "offline" over a
+        # connection that streams fine. The probe patch can't live in this repo (core's classes are
+        # final, and the fix belongs to every core consumer), so it is applied to the clone here.
+        # The patch script fails loudly if the pinned core's source no longer matches, so a pin bump
+        # that already fixes this upstream turns the step red instead of silently double-patching.
+        python3 tools/ci/patch_core_connectivity.py "$DEST"

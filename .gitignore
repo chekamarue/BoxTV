@@ -54,3 +54,5 @@ future_work/
 # JVM crash dumps from a Gradle daemon (never worth committing)
 hs_err_pid*.log
 replay_pid*.log
+
+# Python bytecode (tools/ci, tools/i18n)__pycache__/*.pyc
