@@ -40,8 +40,8 @@
     <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> est prêt (vous utilisez la v<xliff:g id="current">%2$s</xliff:g>).</string>
     <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
-    <string name="update_installed">BoxTV a été mis à jour. Redémarrez l'application pour utiliser la nouvelle version.</string>
+    <string name="update_installed">BoxTV a été mis à jour. Redémarrez l\'application pour utiliser la nouvelle version.</string>
     <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
          when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
-    <string name="storage_folder_create_failed">BoxTV n'a pas pu créer ce dossier ici. Vérifiez le nom et réessayez, ou choisissez un autre emplacement.</string>
+    <string name="storage_folder_create_failed">BoxTV n\'a pas pu créer ce dossier ici. Vérifiez le nom et réessayez, ou choisissez un autre emplacement.</string>
 </resources>
