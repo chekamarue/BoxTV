@@ -56,8 +56,36 @@ val appModule = module {
     singleOf(::HomeFeedReader)
     viewModelOf(::HomeViewModel)
     viewModelOf(::SetupViewModel)
-    // Takes a Context first; Koin resolves it from androidContext().
-    viewModelOf(::LiveViewModel)
+    // 23 constructor parameters — past the highest arity Koin's `*Of` DSL generates, so this one
+    // binding stays explicit, like SettingsViewModel below. Named arguments keep it safe: reordering
+    // the constructor is safe, and adding a parameter is a compile error here, not a mis-wired dep.
+    viewModel {
+        LiveViewModel(
+            appContext = androidContext(),
+            channelDao = get(),
+            categoryDao = get(),
+            favoriteDao = get(),
+            historyDao = get(),
+            userDataWriter = get(),
+            profileDao = get(),
+            sourceDao = get(),
+            settings = get(),
+            adultFilterPrefs = get(),
+            xtreamClient = get(),
+            customize = get(),
+            launcherIntegrationRepository = get(),
+            epgDao = get(),
+            epgSourceStore = get(),
+            player = get(),
+            previewEngine = get(),
+            forceMpvStore = get(),
+            contentOrderDao = get(),
+            customCategoryDao = get(),
+            streamUrlResolver = get(),
+            epgRepository = get(),
+            externalPlayerLauncher = get(),
+        )
+    }
     viewModelOf(::MovieViewModel)
     viewModelOf(::SeriesViewModel)
     viewModelOf(::SearchViewModel)
