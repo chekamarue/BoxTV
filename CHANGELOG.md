@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.4.1 — 2027-01-02
+
+### Importing a playlist or portal on the TV no longer claims you are offline
+
+- **A working connection was being called offline, and it was the TV only.** Adding an M3U playlist, Xtream or Stalker portal on a TV failed with "You appear to be offline. Check your connection and try again" — while the same source imported first time on the phone on the same network, and video streamed on the TV without trouble.
+- **Why.** Android decides "has internet" from a check server of its own. While that check has not answered, the connection is reported as *unvalidated*, and OwnTV treated unvalidated as offline: the import was refused before it sent a single request. TVs whose firmware or DNS blocks that check never become validated, even though everything else on the network works.
+- **What changed.** When the connection is up and carries internet but the platform has not validated it, OwnTV now proves the route itself with one small DNS question to a public resolver. An answer means online, so the import proceeds; no answer means the connection really is dead and the offline warning stays. The check only runs when the platform's own verdict is missing, and its result is reused for a few seconds, so it never slows the normal case and never blocks the screen.
+- **Nothing else changes.** Importing, syncing and the offline banner all use the same answer, so the banner and the import now agree with each other and with what playback already does.
+
 ## v4.3.0 — unreleased
 
 ### ⋯ More: the last item on the sidebar
