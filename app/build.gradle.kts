@@ -348,6 +348,10 @@ abstract class VerifyLocaleCoverage : DefaultTask() {
     @get:Inject
     abstract val execOps: ExecOperations
 
+    /** The repo root, injected because `project` is off-limits at execution time. */
+    @get:Internal
+    abstract val repoRoot: DirectoryProperty
+
     @TaskAction
     fun verify() {
         // Same interpreter lookup as the literal check above — a missing Python warns, never blocks.
@@ -365,7 +369,7 @@ abstract class VerifyLocaleCoverage : DefaultTask() {
         }
         val output = ByteArrayOutputStream()
         val result = execOps.exec {
-            workingDir = project.rootDir
+            workingDir = repoRoot.get().asFile
             commandLine(python, "tools/i18n/check_locale_coverage.py")
             environment("PYTHONIOENCODING", "utf-8")
             isIgnoreExitValue = true
@@ -386,6 +390,7 @@ val verifyLocaleCoverage = tasks.register<VerifyLocaleCoverage>("verifyLocaleCov
         fileTree("src/main/res") { include("values*/strings.xml") },
         rootProject.file("tools/i18n/check_locale_coverage.py"),
     )
+    repoRoot.set(rootProject.layout.projectDirectory)
     // Always runs: the check is seconds long and a stale UP-TO-DATE verdict on a res/ edit is
     // worse than the small cost.
     outputs.upToDateWhen { false }
