@@ -502,7 +502,9 @@ fun VideoPlayerSettingsScreen(
         if (focusRowKey == null) return@LaunchedEffect
         // A pinned row whose value lives in a dialog opens that dialog straight away: the pin should
         // land the user where pressing the real row would, not one press short of it.
-        dialogForQuickKey(focusRowKey)?.let { dialog = it }
+        val afrNeedsWarning = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S
+        if (focusRowKey == "vp_afr" && !autoFrameRate && afrNeedsWarning) dialog = Dialog.AFR_WARNING
+        else dialogForQuickKey(focusRowKey)?.let { dialog = it }
         repeat(10) {
             kotlinx.coroutines.delay(50)
             if (runCatching { rowReturnFocus.requestFocus() }.isSuccess) return@LaunchedEffect
@@ -1512,7 +1514,7 @@ private fun ConfirmResetDialog(title: String, description: String, onConfirm: ()
 
 /** The dialog a pinned row opens when Quick jumps into this screen. Null for rows that toggle. */
 private fun dialogForQuickKey(key: String): Dialog? = when (key) {
-    "vp_afr" -> Dialog.AFR_WARNING
+    "vp_afr" -> null // handled by caller: only warn when turning AFR on
     "vp_live_engine" -> Dialog.LIVE_ENGINE
     "vp_live_engine_sources" -> Dialog.LIVE_ENGINE_SOURCES
     "vp_vod_engine" -> Dialog.VOD_ENGINE

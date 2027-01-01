@@ -195,7 +195,12 @@ private fun StorageBrowserContent(
                 // A failed mkdirs (read-only mount, name collision with a file, storage full) used to
                 // close the dialog silently and leave the user staring at a list without their folder.
                 // The dialog now stays open with the reason, so the name can be corrected.
-                val created = current?.let { runCatching { File(it, StorageAccess.sanitize(name)).mkdirs() }.getOrDefault(false) } ?: false
+                val created = current?.let {
+                    runCatching {
+                        val target = File(it, StorageAccess.sanitize(name))
+                        target.isDirectory || target.mkdirs()
+                    }.getOrDefault(false)
+                } ?: false
                 if (created) {
                     showNewFolder = false
                     refresh++

@@ -119,6 +119,7 @@ fun NumberInputDialog(
                         focusRequester = fieldFocus,
                         placeholder = value.toString(),
                         keyboardType = KeyboardType.Number,
+                        onDone = { commitText() },
                     )
                     StepBtn(stringResource(R.string.common_plus), enabled = value < max) {
                         commit(value + step)

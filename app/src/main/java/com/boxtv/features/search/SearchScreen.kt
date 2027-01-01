@@ -164,7 +164,7 @@ fun SearchScreen(
                     onPlayChannel(ch)
                 },
                 onToggleFavorite = { vm.toggleFavoriteChannel(it) },
-                onPlayMovie = { vm.playMovie(it); if (!vm.externalPlayerOn.value) onFullscreen() },
+                onPlayMovie = { vm.playMovie(it); if (!vm.externalPlayerOn.value || it.drmConfig != null) onFullscreen() },
                 onOpenSeries = { vm.rememberCurrentQuery(); onOpenSeries(it) },
             )
         }

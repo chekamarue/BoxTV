@@ -67,9 +67,7 @@ fun DownloadsScreen(
     val vm: DownloadsViewModel = koinViewModel()
     val downloads by vm.downloads.collectAsStateWithLifecycle()
     val lastPlayedId by vm.lastPlayedId.collectAsStateWithLifecycle()
-    // Global external-player toggle: never mount the fullscreen in-app player (it spins up mpv)
-    // when playback is handed to an external app.
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val storage by vm.storage.collectAsStateWithLifecycle()
     val colors = OwnTVTheme.colors
 
@@ -191,7 +189,7 @@ fun DownloadsScreen(
                                     d.id == firstItemId -> Modifier.focusRequester(firstFocus)
                                     else -> Modifier
                                 },
-                                onPlay = { vm.play(d); if (!externalPlayerOn) onFullscreen() },
+                                onPlay = { scope.launch { if (vm.play(d)) onFullscreen() } },
                                 onPlayExternal = { vm.playExternal(d) },
                                 onRetry = { vm.retry(d) },
                                 onPause = { vm.pause(d) },

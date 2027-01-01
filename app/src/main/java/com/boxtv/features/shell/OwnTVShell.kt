@@ -349,9 +349,11 @@ fun OwnTVShell(
             // Open straight to Live TV on the Favorites folder, with focus landing inside the channel list
             // (restoreFocus drives LiveScreen to focus the first/last channel, not the nav panel).
             tv.own.owntv.core.settings.StartupMode.FAVORITES -> {
-                onSelectSection(MainSection.LIVE_TV)
-                liveVm.select(tv.own.owntv.core.live.LiveKey.Favorites)
-                restoreFocus = true
+                if (playerMode == PlayerMode.NONE) {
+                    onSelectSection(MainSection.LIVE_TV)
+                    liveVm.select(tv.own.owntv.core.live.LiveKey.Favorites)
+                    restoreFocus = true
+                }
             }
             tv.own.owntv.core.settings.StartupMode.SPECIFIC_CHANNEL -> {
                 val ref = resumeSettings.startupChannel(pid).first()
@@ -500,9 +502,9 @@ fun OwnTVShell(
                     com.boxtv.features.home.ContinueKind.LIVE ->
                         if (liveVm.ensurePlayingByIdAsync(target.channelId)) openFullscreen(MainSection.LIVE_TV)
                     com.boxtv.features.home.ContinueKind.MOVIE ->
-                        if (movieVm.playByIdAsync(target.movieId, target.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)
+                        if (movieVm.playByIdAsync(target.movieId, target.positionMs) && (!movieVm.externalPlayerOn.value || movieVm.playingMovie.value?.drmConfig != null)) openFullscreen(MainSection.MOVIES)
                     com.boxtv.features.home.ContinueKind.EPISODE ->
-                        if (seriesVm.playFromHomeAsync(target.seriesId, target.episodeId, target.positionMs) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES)
+                        if (seriesVm.playFromHomeAsync(target.seriesId, target.episodeId, target.positionMs)) openFullscreen(MainSection.SERIES)
                 }
             }
         }
@@ -587,8 +589,7 @@ fun OwnTVShell(
             else -> when (val launch = launcherIntegrationRepository.resolveLaunch(pid, deepLink)) {
                 is LauncherLaunch.Movie -> {
                     onSelectSection(MainSection.MOVIES)
-                    movieVm.play(launch.movie, launch.startPositionMs)
-                    openFullscreen(MainSection.MOVIES)
+                    if (movieVm.play(launch.movie, launch.startPositionMs)) openFullscreen(MainSection.MOVIES)
                     onDeepLinkConsumed()
                 }
                 is LauncherLaunch.Episode -> {
@@ -911,8 +912,8 @@ fun OwnTVShell(
                             vm = homeVm,
                             // Skip the fullscreen player when the global external-player toggle is on
                             // (mounting it spins up mpv even though playback went to the external app).
-                            onPlayMovie = { id, pos -> scope.launch { if (movieVm.playByIdAsync(id, pos) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES) } },
-                            onPlayEpisode = { seriesId, epId, pos -> scope.launch { if (seriesVm.playFromHomeAsync(seriesId, epId, pos) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES) } },
+                            onPlayMovie = { id, pos -> scope.launch { if (movieVm.playByIdAsync(id, pos) && (!movieVm.externalPlayerOn.value || movieVm.playingMovie.value?.drmConfig != null)) openFullscreen(MainSection.MOVIES) } },
+                            onPlayEpisode = { seriesId, epId, pos -> scope.launch { if (seriesVm.playFromHomeAsync(seriesId, epId, pos)) openFullscreen(MainSection.SERIES) } },
                             onPlayChannel = { id, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(id, zap)) openFullscreen(MainSection.LIVE_TV) } },
                             onOpenGuide = { onSelectSection(MainSection.EPG) },
                             onActivateTrending = { selected, onUnavailable ->
@@ -921,7 +922,7 @@ fun OwnTVShell(
                                         is TrendingHomeItem.Movie -> {
                                             val played = movieVm.playByIdAsync(current.movie.id)
                                             if (!played) onUnavailable()
-                                            else if (!movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)
+                                            else if (!movieVm.externalPlayerOn.value || current.movie.drmConfig != null) openFullscreen(MainSection.MOVIES)
                                         }
                                         is TrendingHomeItem.Series -> {
                                             seriesVm.openSeries(current.series)

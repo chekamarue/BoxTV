@@ -506,6 +506,9 @@ fun EpgScreen(
                     }
                     Spacer(Modifier.height(8.dp))
 
+                    val categoryColorById = remember(guideCategories) {
+                        guideCategories.mapNotNull { it.categoryId?.let { id -> id to it.name } }.toMap()
+                    }
                     LazyColumn(modifier = Modifier.weight(1f), state = rowListState, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         itemsIndexed(state.channels, key = { _, ch -> ch.id }) { index, channel ->
                             GuideChannelRow(
@@ -530,7 +533,7 @@ fun EpgScreen(
                                 onExitToChannels = { inCellMode = false },
                                 onMoveCursor = { cursorTime = it },
                                 onStripFocused = { focusedChannel = channel },
-                                categoryColor = guideCategories.firstOrNull { it.categoryId == channel.categoryId }?.name?.let { ChannelGenre.dotFor(it) },
+                                categoryColor = channel.categoryId?.let { categoryColorById[it] }?.let { ChannelGenre.dotFor(it) },
                                 providerName = providerNames[channel.sourceId],
                                 channelWidth = guideChannelWidth,
                             )

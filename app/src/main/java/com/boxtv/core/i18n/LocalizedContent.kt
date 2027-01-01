@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Resources
+import android.util.Log
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -57,6 +58,7 @@ fun LocalizedContent(
         val current = tag
         if (current != baseContextTag && !sameScriptFamily(current, baseContextTag)) {
             findActivity(hostContext)?.recreate()
+                ?: Log.w("LocalizedContent", "Script-family switch to $current ignored: no Activity in context chain")
         }
     }
 

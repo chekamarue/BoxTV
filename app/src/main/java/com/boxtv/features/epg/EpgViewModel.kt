@@ -235,6 +235,8 @@ class EpgViewModel(
     // Bumped when the background catch-up lookback (pass 2) merges into rowCache, so visible rows re-read it.
     private val _cacheRevision = MutableStateFlow(0)
     val cacheRevision: StateFlow<Int> = _cacheRevision.asStateFlow()
+    private var loadJob: kotlinx.coroutines.Job? = null
+    @Volatile private var loadGeneration = 0
 
     // Rows whose guide is shifted can't share the batch cache — their window is a different slice of
     // stored time — so they get their own cache, keyed "<epg key>|<minutes>". Empty unless the user
@@ -452,7 +454,7 @@ class EpgViewModel(
             customize.setEpgShift(pid, MediaType.LIVE, key, minutes)
             // Rows re-read the shift from `custom` — wait for the DataStore edit to land there first,
             // or the refresh below can still render with the old offset.
-            kotlinx.coroutines.withTimeoutOrNull(1_000) { custom.first { it.epgShifts[key]?.toIntOrNull() == minutes } }
+            kotlinx.coroutines.withTimeoutOrNull(1_000) { custom.first { (key in it.epgShifts) == (minutes != null) && it.epgShifts[key]?.toIntOrNull() == minutes } }
             shiftedRowCache.clear()
             _cacheRevision.value++ // visible rows re-read with the new shift
         }
@@ -463,6 +465,9 @@ class EpgViewModel(
         viewModelScope.launch {
             val pid = settings.activeProfileId.first()
             customize.setEpgMatch(pid, MediaType.LIVE, CustomizeKeys.channel(channel), epgChannelId)
+            rowCache.remove(channel.epgChannelId?.trim()?.lowercase())
+            shiftedRowCache.clear()
+            _cacheRevision.value++
             if (epgChannelId != null) fillMatchedInBackground(listOf(epgChannelId)) else load()
         }
     }
@@ -655,7 +660,9 @@ class EpgViewModel(
     // with the ExoPlayer ladder, the pending-tune anchor and the bounded rebuild.
 
     fun load() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        val generation = ++loadGeneration
+        loadJob = viewModelScope.launch {
             // Show the spinner only on the FIRST load. The EpgViewModel is shared, so on re-entry the guide
             // is already populated — keep the existing list on screen and refresh it silently, so opening the
             // Guide menu is instant instead of flashing a spinner and re-rendering from scratch every time.
@@ -768,12 +775,12 @@ class EpgViewModel(
             // Also re-batch when the stored programme count changed (a sync, or a post-match top-up, added
             // data) even if the window is unchanged — so freshly-matched channels' guides appear.
             val windowChanged = cachedWindow != (windowStart to windowEnd) || loadedSourceIds != ids || stored != lastStored
-            loadedSourceIds = ids
-            lastStored = stored
             if (windowChanged) {
-                cachedWindow = windowStart to windowEnd
                 rowCache.clear()
                 shiftedRowCache.clear()
+                cachedWindow = windowStart to windowEnd
+                loadedSourceIds = ids
+                lastStored = stored
                 // Pass 1 (blocking): current view plus two recent hours, so the centered grid is complete.
                 val forward = loadWindowGrouped(ids, visiblePastStart, windowEnd)
                 forward.forEach { (k, list) -> rowCache[k] = list }
@@ -809,7 +816,7 @@ class EpgViewModel(
             if (windowChanged && windowStart < visiblePastStart) {
                 viewModelScope.launch {
                     val back = loadWindowGrouped(ids, windowStart, visiblePastStart)
-                    if (back.isNotEmpty()) {
+                    if (generation == loadGeneration && back.isNotEmpty()) {
                         back.forEach { (k, extra) ->
                             rowCache[k] = (extra + (rowCache[k] ?: emptyList())).distinctBy { it.id }.sortedBy { it.startMs }
                         }

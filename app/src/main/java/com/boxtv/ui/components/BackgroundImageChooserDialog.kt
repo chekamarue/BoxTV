@@ -196,11 +196,15 @@ fun RemoteBackgroundDialog(
  * background only changed after an app restart.
  */
 fun ingestBackgroundImage(source: File, dir: File): String {
-    if (!dir.exists()) dir.mkdirs()
-    // Wipe any previous ingest so the folder never accumulates old backgrounds.
-    dir.listFiles()?.forEach { runCatching { it.delete() } }
+    if (!dir.exists() && !dir.mkdirs()) error("Failed to create background directory")
     val ext = source.extension.ifBlank { "png" }.lowercase()
     val dest = File(dir, "background_${System.currentTimeMillis()}.$ext")
-    source.inputStream().use { input -> dest.outputStream().use { output -> input.copyTo(output) } }
+    val tmp = File(dir, "${dest.name}.tmp")
+    source.inputStream().use { input -> tmp.outputStream().use { output -> input.copyTo(output) } }
+    if (!tmp.renameTo(dest)) {
+        tmp.delete()
+        error("Failed to install background image")
+    }
+    dir.listFiles()?.forEach { if (it != dest) runCatching { it.delete() } }
     return dest.absolutePath
 }

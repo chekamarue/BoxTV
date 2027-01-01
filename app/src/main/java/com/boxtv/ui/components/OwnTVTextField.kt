@@ -80,6 +80,7 @@ fun OwnTVTextField(
     isPassword: Boolean = false,
     focusRequester: FocusRequester? = null,
     surface: GlassSurface? = GlassSurface.CARDS,
+    onDone: () -> Unit = {},
     /** Corner radius of the field; a pill reads better where the field sits inline in a header. */
     corner: androidx.compose.ui.unit.Dp = 12.dp,
 ) {
@@ -189,6 +190,7 @@ fun OwnTVTextField(
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = {
                         editing = false
+                        onDone()
                         keyboard?.hide()
                         runCatching { pillFocus.requestFocus() }
                     }),

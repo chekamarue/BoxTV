@@ -84,7 +84,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
             )
             is BoxTVUpdateManager.State.Available -> {
-                BackHandler { onDone() } // Back = Later
+                BackHandler { manager.dismissOffered(); onDone() } // Back = Later
                 Text(stringResource(R.string.update_available), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(

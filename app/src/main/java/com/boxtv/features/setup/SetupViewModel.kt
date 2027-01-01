@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.setup.SourceImporter
@@ -23,6 +24,7 @@ import java.io.File
  * and the job whose lifetime "Run in background" depends on.
  */
 class SetupViewModel(
+    private val profileDao: tv.own.owntv.core.database.dao.ProfileDao,
     private val importer: SourceImporter,
     private val epgRepository: tv.own.owntv.core.repository.EpgRepository,
     private val epgSourceStore: tv.own.owntv.core.epg.EpgSourceStore,
@@ -60,6 +62,16 @@ class SetupViewModel(
     val epgSync: StateFlow<com.boxtv.features.settings.EpgSyncUi> = _epgSync.asStateFlow()
 
     private var importJob: Job? = null
+    private val _profileNames = MutableStateFlow<Set<String>>(emptySet())
+    val profileNames: StateFlow<Set<String>> = _profileNames.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            profileDao.observeAll().collect { list ->
+                _profileNames.value = list.map { p -> p.name.trim().lowercase() }.toSet()
+            }
+        }
+    }
 
     fun syncPendingEpg() {
         val src = pendingEpgSource ?: return
@@ -131,6 +143,7 @@ class SetupViewModel(
      */
     private fun runImport(block: suspend () -> Unit) {
         importJob?.cancel()
+        importer.backgroundHandoff = false
         val job = viewModelScope.launch {
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
@@ -153,24 +166,36 @@ class SetupViewModel(
     /** Restore everything from a backup file (merges profiles & sources, then activates one). Encrypted
      *  backups first ask for the backup password via [SourceImporter.ImportState.NeedPassword]. */
     fun importBackup(file: File, onDone: (Long?) -> Unit) {
-        viewModelScope.launch { if (importer.importBackup(file)) onRestored(onDone) }
+        viewModelScope.launch {
+            importer.backgroundHandoff = false
+            if (importer.importBackup(file)) onRestored(onDone)
+        }
     }
 
     /** Continue an encrypted restore once the user provides (or skips, password = null) the passphrase. */
     fun restoreWithPassword(file: File, password: String?, onDone: (Long?) -> Unit) {
-        viewModelScope.launch { if (importer.restoreWithPassword(file, password)) onRestored(onDone) }
+        viewModelScope.launch {
+            importer.backgroundHandoff = false
+            if (importer.restoreWithPassword(file, password)) onRestored(onDone)
+        }
     }
 
     // A backup may restore several profiles or a PIN-locked active profile. Restoring data is not
     // authenticating a viewer, so let MainActivity require the selected profile's PIN rather than
     // treating the restore as a gate pass.
-    private fun onRestored(onDone: (Long?) -> Unit) = onDone(null)
+    // Keep the Success state visible so ImportBackupScreen can offer an explicit Continue; the
+    // import itself already activated a profile (gate pass is MainActivity's job on entry).
+    private fun onRestored(onDone: (Long?) -> Unit) = Unit
 
-    fun reset() = importer.reset()
+    fun reset() {
+        importer.backgroundHandoff = false
+        importer.reset()
+    }
 
     fun cancelImport() {
         importJob?.cancel()
         importJob = null
+        importer.backgroundHandoff = false
         importer.reset()
     }
 

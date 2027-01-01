@@ -140,14 +140,6 @@ class DownloadsViewModel(
     private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    /** "External player" for downloadable content — the screen must NOT open the fullscreen in-app player
-     *  when on (mounting it spins up an mpv instance even though play() branched to the external app).
-     *  The list mixes movies and episodes, so this is true when EITHER section is set to play externally;
-     *  [play] then re-checks the individual download's own section before branching. */
-    val externalPlayerOn: StateFlow<Boolean> =
-        kotlinx.coroutines.flow.combine(settings.externalPlayerMovies, settings.externalPlayerSeries) { m, s -> m || s }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
     /** Phase B: always play this download in an external player, regardless of the global toggle. */
     fun playExternal(download: DownloadEntity) {
         val path = download.filePath ?: return
@@ -160,21 +152,18 @@ class DownloadsViewModel(
     }
 
     /** Play a completed download from its local file. */
-    fun play(download: DownloadEntity) {
-        val path = download.filePath ?: return
+    suspend fun play(download: DownloadEntity): Boolean {
+        val path = download.filePath ?: return false
+        val pid = settings.activeProfileId.first()
+        if (!isDownloadAllowed(download, pid)) return false
         _lastPlayedId.value = download.id
-        viewModelScope.launch {
-            // External player (global toggle): share the downloaded file with an external app via its
-            // FileProvider URI. Otherwise play it in the built-in player.
-            val pid = settings.activeProfileId.first()
-            if (!isDownloadAllowed(download, pid)) return@launch
-            if (settings.externalPlayerFor(download.mediaType).first()) {
-                externalPlayerLauncher.launch(path, download.title)
-                return@launch
-            }
-            player.play(path, title = download.title, isLive = false)
-            setSubtitleContext(download, path)
+        if (settings.externalPlayerFor(download.mediaType).first()) {
+            externalPlayerLauncher.launch(path, download.title)
+            return false
         }
+        player.play(path, title = download.title, isLive = false)
+        setSubtitleContext(download, path)
+        return true
     }
 
     /**

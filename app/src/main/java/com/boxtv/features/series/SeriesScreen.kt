@@ -1167,7 +1167,7 @@ private fun EpisodeView(
     // Global external-player toggle: never mount the fullscreen in-app player (it spins up mpv)
     // when playback is handed to an external app.
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
-    val goFullscreen: () -> Unit = { if (!externalPlayerOn) onFullscreen() }
+    val goFullscreen: (EpisodeEntity) -> Unit = { episode -> if (!externalPlayerOn || episode.drmConfig != null) onFullscreen() }
     val scope = rememberCoroutineScope()
     // CH+- key paging for the episode list.
     val settingsVm: com.boxtv.features.settings.SettingsViewModel = koinViewModel()
@@ -1181,8 +1181,8 @@ private fun EpisodeView(
             val pos = vm.savedPositionMs(ep)
             when {
                 resumeMode == SettingsRepository.ResumeMode.ASK && pos >= 10_000 -> resumePrompt = ep to pos
-                resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0 -> { vm.playEpisode(ep, pos); goFullscreen() }
-                else -> { vm.playEpisode(ep, 0); goFullscreen() }
+                resumeMode == SettingsRepository.ResumeMode.AUTO && pos > 0 -> { vm.playEpisode(ep, pos); goFullscreen(ep) }
+                else -> { vm.playEpisode(ep, 0); goFullscreen(ep) }
             }
         }
     }
@@ -1494,8 +1494,8 @@ private fun EpisodeView(
     resumePrompt?.let { (ep, pos) ->
         ResumeDialog(
             positionMs = pos,
-            onResume = { resumePrompt = null; vm.playEpisode(ep, pos); goFullscreen() },
-            onStartOver = { resumePrompt = null; vm.playEpisode(ep, 0); goFullscreen() },
+            onResume = { resumePrompt = null; vm.playEpisode(ep, pos); goFullscreen(ep) },
+            onStartOver = { resumePrompt = null; vm.playEpisode(ep, 0); goFullscreen(ep) },
             onDismiss = { resumePrompt = null },
         )
     }

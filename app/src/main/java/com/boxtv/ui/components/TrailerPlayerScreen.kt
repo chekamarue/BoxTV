@@ -164,7 +164,7 @@ fun TrailerPlayerScreen(videoKey: String, onExit: () -> Unit) {
             Key.DirectionLeft -> { p.seekTo((currentSec - 10f).coerceAtLeast(0f)); true }
             Key.DirectionRight -> {
                 val target = currentSec + 10f
-                p.seekTo(if (durationSec > 0f) target.coerceAtMost(durationSec - 1f) else target)
+                p.seekTo(if (durationSec > 0f) target.coerceAtMost((durationSec - 1f).coerceAtLeast(0f)) else target)
                 true
             }
             else -> false

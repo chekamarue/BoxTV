@@ -97,6 +97,7 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
     val importState by vm.state.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val epgSync by vm.epgSync.collectAsStateWithLifecycle()
+    val profileNames by vm.profileNames.collectAsStateWithLifecycle()
     var existing by remember { mutableStateOf<List<SourceEntity>>(emptyList()) }
     // Where "Try Again" returns to when an import fails (new source vs. linking existing).
     var importOrigin by remember { mutableStateOf(Step.ADD_SOURCE) }
@@ -121,6 +122,7 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 initial = null,
                 onConfirm = { name, avatar, kids, pin -> vm.createProfile(name.ifBlank { defaultProfileName }, avatar, kids, pin) { step = Step.ADD_CONTENT } },
                 onDismiss = { if (firstRun) step = Step.SETUP_CHOICE else onCancel() },
+                takenNames = profileNames,
             )
             Step.ADD_CONTENT -> AddContentScreen(
                 hasExisting = existing.isNotEmpty(),
@@ -197,6 +199,7 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onPick = { file -> vm.importBackup(file, onDone) }, // restore activates a profile itself
                 onPassword = { file, pass -> vm.restoreWithPassword(file, pass, onDone) },
                 onBack = { vm.reset(); step = backupOrigin },
+                onEnter = { onDone(null) },
             )
         }
         // Semi-auto EPG: after the first playlist imports, ask → sync (live count) → done (overlays "All set!").
@@ -462,8 +465,14 @@ private fun ImportBackupScreen(
     onPick: (java.io.File) -> Unit,
     onPassword: (java.io.File, String?) -> Unit,
     onBack: () -> Unit,
+    onEnter: () -> Unit = {},
 ) {
     when (state) {
+        is SourceImporter.ImportState.Success -> Centered {
+            Text(stringResource(R.string.setup_all_set), style = MaterialTheme.typography.headlineLarge, color = OwnTVTheme.colors.onSurface)
+            Spacer(Modifier.height(20.dp))
+            OwnTVButton(stringResource(R.string.setup_continue), onClick = onEnter)
+        }
         SourceImporter.ImportState.Running -> Centered {
             OwnTVSpinner(sizeDp = 56); Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.setup_restoring), style = MaterialTheme.typography.titleMedium, color = OwnTVTheme.colors.onSurface)

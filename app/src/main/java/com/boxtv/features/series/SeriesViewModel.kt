@@ -878,7 +878,7 @@ class SeriesViewModel(
         val queue = seriesDao.episodesBySeries(show.id).first()
         if (queue.isEmpty()) return false
         playEpisodeQueue(show, queue, episode, startPositionMs)
-        return true
+        return episode.drmConfig != null || !settings.externalPlayerSeries.first()
     }
 
     fun closeSeries() {

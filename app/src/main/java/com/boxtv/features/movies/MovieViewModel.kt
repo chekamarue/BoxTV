@@ -587,11 +587,10 @@ class MovieViewModel(
         }
     }
 
-    fun play(movie: MovieEntity, startPositionMs: Long = 0) {
-        viewModelScope.launch {
-            val pid = currentProfileId()
-            if (pid != null && hideAdultContent.value && isAdultCategory(movie.categoryId)) return@launch
-            if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return@launch
+    suspend fun play(movie: MovieEntity, startPositionMs: Long = 0): Boolean {
+        val pid = currentProfileId()
+            if (pid != null && hideAdultContent.value && isAdultCategory(movie.categoryId)) return false
+            if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return false
             // External player (global toggle): hand the stream URL to an external app and skip the
             // in-app engine entirely. History is still recorded (recently-watched); resume position
             // and the playing-movie HUD/progress tick are intentionally not — the external app owns
@@ -601,7 +600,7 @@ class MovieViewModel(
             // Play it here instead, where the licence request can actually be made.
             if (settings.externalPlayerMovies.first() && movie.drmConfig == null) {
                 Log.d(TAG, "play movieId=${movie.id} -> external player")
-                val url = resolvedUrlOrNull(movie) ?: return@launch
+                val url = resolvedUrlOrNull(movie) ?: return false
                 externalPlayerLauncher.launch(
                     url = url,
                     title = movie.name,
@@ -613,7 +612,7 @@ class MovieViewModel(
                         historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                     }.onFailure { t -> Log.w(TAG, "external play history record failed movieId=${movie.id} profile=$pid", t) }
                 }
-                return@launch
+                return true
             }
             val source = sourceDao.getById(movie.sourceId)
             val sourceUa = source?.userAgent
@@ -624,7 +623,7 @@ class MovieViewModel(
                     streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true)
                 } catch (e: Exception) {
                     Log.w(TAG, "stalker resolve failed movieId=${movie.id}", e)
-                    return@launch
+                    return false
                 }
             } else {
                 movie.streamUrl
@@ -668,7 +667,7 @@ class MovieViewModel(
                     Log.w(TAG, "play history record failed movieId=${movie.id} profile=$pid", t)
                 }
             }
-        }
+        return true
     }
 
     fun playById(movieId: Long, startPositionMs: Long = 0) {
@@ -680,8 +679,7 @@ class MovieViewModel(
 
     suspend fun playByIdAsync(movieId: Long, startPositionMs: Long = 0): Boolean {
         val movie = movieDao.getById(movieId) ?: return false
-        play(movie, startPositionMs)
-        return true
+        return play(movie, startPositionMs)
     }
 
     /** Download states for the currently visible movies, keyed by movie id. */
