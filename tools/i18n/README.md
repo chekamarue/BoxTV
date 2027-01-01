@@ -12,13 +12,22 @@ What still runs here, on the TV app's own Kotlin:
 | `check_hardcoded_strings.py` | No user-visible text left hardcoded in `app/src/main/java` |
 | `check_number_locale.py` | Numbers formatted with an explicit locale, not the default |
 | `check_text_overflow.py` | Bounded Compose text has an overflow strategy |
+| `check_locale_coverage.py` | Every translatable app string exists in every packaged locale |
 | `check_pseudo_locales.py` | Pseudolocales are packaged in debug and absent from release |
 
 ```sh
 python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap
 python3 tools/i18n/check_number_locale.py
 python3 tools/i18n/check_text_overflow.py
+python3 tools/i18n/check_locale_coverage.py
 ```
+
+`check_locale_coverage.py` is the one check that reads `app/src/main/res` rather than Kotlin. Core
+owns the shared strings, but the app also declares its own — BoxTV brand overrides (`app_name`,
+marked `translatable="false"`) and copy core has never seen (`settings_quick_hide_adult`,
+`update_ready`). The second kind is hand-translated into every packaged locale, so a key added to
+`values/` alone would render English in the other twenty-six folders with nothing objecting. The
+check fails on exactly that; English text is an acceptable placeholder a translator refines later.
 
 `locales.json` is kept here too, but only because the Gradle build reads its `packaged` entries to
 set `localeFilters`. **The core repo's copy is the authoritative one** — change it there first, then

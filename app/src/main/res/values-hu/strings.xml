@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">A beépített szolgáltatáson mindenki osztozik, aki BoxTV-t használ. Ha bármelyik perces, órás vagy napi keret elfogy, a TMDB-részletek szünetelnek, amíg az adott időszak vissza nem áll; a lejátszási lista adatai továbbra is működnek. A saját kulcsod vagy Workered megszünteti ezt a korlátot.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · nincs teendő</string>
     <string name="settings_open_subtitles_access_priority">Hagyd mindkettőt üresen az BoxTV közös Workeréhez. Az egyéni Worker URL elsőbbséget élvez a közvetlen API-kulccsal szemben. A fiókmenetek profilonként külön maradnak.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">Az BoxTV teljes forgalmát és lejátszását HTTP-proxyn keresztül küldi.</string>
     <string name="settings_restore_remote_description">Egy telefonon, táblagépen vagy számítógépen ugyanazon a Wi-Fi-n olvasd be a QR-kódot (vagy nyisd meg az URL-t), add meg ezt a PIN-kódot, válaszd ki az BoxTV-mentésfájlodat, és koppints a Küldés a TV-re gombra. Utána itt választod ki, mit állítson vissza.</string>
     <string name="settings_surround_forced_description">Térhangzás — Dolby/DTS küldése valódi 5.1/7.1 erősítőnek. Ha elnémul vagy akadozik, az BoxTV akkor is sztereóra vált, és szól róla.</string>
     <string name="setup_byo_source_description">Az BoxTV egy lejátszó — hozd a saját Xtream-, M3U- vagy Stalker-forrásodat.</string>
     <string name="setup_disclaimer">Az BoxTV kizárólag médialejátszó. Nem tartalmaz csatornákat, lejátszási listákat vagy tartalmat. A saját, legálisan elérhető Xtream-, M3U- vagy Stalker-forrásaid hozzáadása a te felelősséged.</string>
     <string name="setup_set_up_owntv">Az BoxTV beállítása</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">Az BoxTV v<xliff:g id="available">%1$s</xliff:g> készen áll (jelenleg a v<xliff:g id="current">%2$s</xliff:g> fut).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">A BoxTV frissült. Indítsa újra az alkalmazást az új verzió használatához.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">A BoxTV nem tudta létrehozni ezt a mappát itt. Ellenőrizze a nevet és próbálja újra, vagy válasszon másik helyet.</string>
 </resources>

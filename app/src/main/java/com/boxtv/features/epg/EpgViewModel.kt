@@ -107,6 +107,7 @@ data class GuideCategory(
  */
 class EpgViewModel(
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val sourceRepository: SourceRepository,
     private val channelDao: ChannelDao,
     private val epgDao: EpgDao,
@@ -158,6 +159,13 @@ class EpgViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** Global "Hide adult content" switch (Settings quick toggle). */
+    private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    private suspend fun isAdultCategory(categoryId: Long?): Boolean =
+        com.boxtv.features.settings.AdultFilter.isAdult(categoryId, categoryDao)
+
     val guideWidthShares: StateFlow<GuideWidthShares?> = combine(
         settings.guideWidthEnabled,
         settings.guideWidthShares,
@@ -171,12 +179,13 @@ class EpgViewModel(
         activeSources
             .flatMapLatest { aps ->
                 if (aps.sources.isEmpty()) flowOf(emptyList())
-            else combine(categoryDao.observe(aps.liveSourceIds, MediaType.LIVE), settings.sortLive, custom, profileDao.observeById(aps.profileId)) { cats, sort, cust, profile ->
+            else combine(categoryDao.observe(aps.liveSourceIds, MediaType.LIVE), settings.sortLive, custom, profileDao.observeById(aps.profileId), hideAdultContent) { cats, sort, cust, profile, hideAdultSetting ->
                 // Mirror Live TV: hidden filtered + renames + pinned order; A–Z sorts the rest.
-                val visibleCats = if (profile?.isKids == true) {
+                val hideAdult = profile?.isKids == true || hideAdultSetting
+                val visibleCats = if (hideAdult) {
                     cats.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) }
                 } else cats
-                val visibleCustoms = if (profile?.isKids == true) {
+                val visibleCustoms = if (hideAdult) {
                     cust.customCategories.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) }
                 } else cust.customCategories
                 visibleCats.applyCustomizationsWithCustoms(
@@ -364,6 +373,7 @@ class EpgViewModel(
     fun playCatchupExternal(channel: ChannelEntity, programme: EpgProgrammeEntity) {
         viewModelScope.launch {
             val profileId = settings.activeProfileId.first()
+            if (hideAdultContent.value && isAdultCategory(channel.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, channel.categoryId, profileDao, categoryDao)) return@launch
             val url = withContext(kotlinx.coroutines.Dispatchers.IO) { catchupUrlFor(channel, programme) }
             if (url == null) {
@@ -694,14 +704,14 @@ class EpgViewModel(
             val sortGuideMode = settings.sortGuide.first()
             // Hidden categories keep their channels out of the guide too (parity with Live TV), and a
             // filter pointing at a now-hidden category falls back to "All" instead of an empty grid.
-        val isKidsProfile = profileDao.getById(pid)?.isKids == true
-        val hiddenCatIds = if (cust.hiddenCategories.isEmpty() && !isKidsProfile) {
+        val hideAdult = profileDao.getById(pid)?.isKids == true || hideAdultContent.first()
+        val hiddenCatIds = if (cust.hiddenCategories.isEmpty() && !hideAdult) {
             emptySet()
         } else {
             tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
                 categoryDao.observe(ids, MediaType.LIVE).first(),
                 cust.hiddenCategories,
-                isKidsProfile,
+                hideAdult,
             )
         }
             val categoryFilter = _categoryFilter.value

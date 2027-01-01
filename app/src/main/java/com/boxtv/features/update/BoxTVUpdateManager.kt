@@ -16,6 +16,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -32,6 +33,7 @@ import java.io.IOException
 class BoxTVUpdateManager(
     private val context: Context,
     private val client: OkHttpClient,
+    private val updatePrefs: UpdatePrefs,
 ) {
     data class UpdateInfo(val version: String, val notes: String, val apkUrl: String)
 
@@ -51,6 +53,10 @@ class BoxTVUpdateManager(
         /** The file that arrived is truncated or not a readable BoxTV package — never install it. */
         data object DamagedDownload : Failure
 
+        /** The release is signed with a different key than the installed build, so Android would
+         *  refuse it. Usually means a hand-built or test-signed APK reached the release feed. */
+        data object SignatureMismatch : Failure
+
         /** The system installer refused the package; [message] is its own wording when it gave one. */
         data class InstallRejected(val message: String?) : Failure
     }
@@ -61,6 +67,8 @@ class BoxTVUpdateManager(
         data object UpToDate : State
         data class Available(val info: UpdateInfo) : State
         data class Downloading(val percent: Int) : State
+        /** The system installer confirmed the new version — terminal; the UIs close on it. */
+        data object Installed : State
         data class Failed(val failure: Failure, val retryInfo: UpdateInfo? = null) : State
     }
 
@@ -76,6 +84,7 @@ class BoxTVUpdateManager(
     private class EmptyDownloadException : IOException()
     private class NotEnoughSpaceException(val requiredBytes: Long) : IOException()
     private class DamagedDownloadException(reason: String) : IOException(reason)
+    private class SignatureMismatchException : IOException()
 
     private fun failureFor(error: Throwable, checking: Boolean): Failure = when (error) {
         is CheckHttpException -> Failure.CheckHttp(error.code)
@@ -85,6 +94,7 @@ class BoxTVUpdateManager(
         is EmptyDownloadException -> Failure.EmptyDownload
         is NotEnoughSpaceException -> Failure.NotEnoughSpace(error.requiredBytes)
         is DamagedDownloadException -> Failure.DamagedDownload
+        is SignatureMismatchException -> Failure.SignatureMismatch
         else -> if (checking) Failure.CheckNetwork else Failure.DownloadNetwork
     }
 
@@ -93,6 +103,20 @@ class BoxTVUpdateManager(
     /** Queries GitHub's latest release; moves to Available / UpToDate / a semantic failure. */
     fun check() {
         if (_state.value is State.Checking || _state.value is State.Downloading) return
+        checkInternal(ignoreDeclined = false)
+    }
+
+    /**
+     * The startup path's check: a release the user already said "Later" to is not offered again.
+     * Manual checks go through [check] and always answer, because someone who opens Settings →
+     * Update wants to know, whatever they declined before.
+     */
+    fun checkOnStart() {
+        if (_state.value is State.Checking || _state.value is State.Downloading) return
+        checkInternal(ignoreDeclined = true)
+    }
+
+    private fun checkInternal(ignoreDeclined: Boolean) {
         _state.value = State.Checking
         scope.launch {
             runCatching {
@@ -126,7 +150,8 @@ class BoxTVUpdateManager(
                         .firstOrNull()
                         ?: throw NoCompatibleApkException()
                     val info = UpdateInfo(version, notes, apkUrl)
-                    if (isNewer(version, currentVersion)) _state.value = State.Available(info)
+                    val declined = ignoreDeclined && updatePrefs.declinedVersion.first() == version
+                    if (isNewer(version, currentVersion) && !declined) _state.value = State.Available(info)
                     else _state.value = State.UpToDate
                 }
             }.onFailure { error ->
@@ -199,6 +224,29 @@ class BoxTVUpdateManager(
         if (info.packageName != context.packageName) {
             throw DamagedDownloadException("wrong package ${info.packageName}")
         }
+        verifySigner(info)
+    }
+
+    /**
+     * A release signed with a different key than the installed build is refused here rather than at
+     * the installer, which answers `INSTALL_FAILED_UPDATE_INCOMPATIBLE` with a message the user has
+     * no way to act on. Comparing the signing certificates turns that dead end into "this update was
+     * not signed like your copy".
+     *
+     * Only compares when both sides expose a certificate: [PackageManager.getPackageInfo] with
+     * [PackageManager.GET_SIGNING_CERTIFICATES] needs API 28, and a pre-28 device cannot read its own
+     * signer, so there is nothing to compare against and the installer's own check still applies.
+     */
+    private fun verifySigner(archive: android.content.pm.PackageInfo) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return
+        val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        val installed = context.packageManager.getPackageInfo(context.packageName, flags)
+        val archiveSigners = archive.signingInfo?.apkContentsSigners
+        val installedSigners = installed.signingInfo?.apkContentsSigners
+        if (archiveSigners.isNullOrEmpty() || installedSigners.isNullOrEmpty()) return
+        val archiveCert = archiveSigners.firstOrNull()?.toByteArray(java.security.MessageDigest.SHA256) ?: return
+        if (installedSigners.any { it.toByteArray(java.security.MessageDigest.SHA256).contentEquals(archiveCert) }) return
+        throw SignatureMismatchException()
     }
 
     /**
@@ -252,7 +300,13 @@ class BoxTVUpdateManager(
                     runCatching { confirm?.let { context.startActivity(it) } }
                         .onFailure { _state.value = State.Failed(Failure.Install) }
                 }
-                PackageInstaller.STATUS_SUCCESS -> Log.i(TAG, "update installed")
+                PackageInstaller.STATUS_SUCCESS -> {
+                    Log.i(TAG, "update installed")
+                    // Terminal success: without this the dialog/toast sat on "Downloading" forever
+                    // after the installer took over (the app is replaced, but a foreground session
+                    // that survives the handoff — e.g. the toast on the startup path — would stick).
+                    _state.value = State.Installed
+                }
                 // Declining the system prompt is a choice, not an error — leave the dialog as it was.
                 PackageInstaller.STATUS_FAILURE_ABORTED -> Log.i(TAG, "install cancelled by user")
                 else -> {
@@ -281,17 +335,18 @@ class BoxTVUpdateManager(
         if (_state.value !is State.Downloading) _state.value = State.Idle
     }
 
-    /** Numeric segment-wise compare: "1.10.0" > "1.9.3"; non-numeric junk compares as 0. */
-    private fun isNewer(remote: String, local: String): Boolean {
-        val r = remote.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        val l = local.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(r.size, l.size)) {
-            val a = r.getOrElse(i) { 0 }
-            val b = l.getOrElse(i) { 0 }
-            if (a != b) return a > b
-        }
-        return false
+    /**
+     * Remembers the offered version so the startup prompt stops returning for it. A later release is
+     * still offered, because the stored version then no longer matches. [check] ignores this value,
+     * so someone who opens Settings → Update always gets an answer.
+     */
+    fun dismissOffered() {
+        val version = (_state.value as? State.Available)?.info?.version ?: return
+        scope.launch { updatePrefs.setDeclinedVersion(version) }
     }
+
+    /** Numeric segment-wise compare: "1.10.0" > "1.9.3"; non-numeric junk compares as 0. */
+    private fun isNewer(remote: String, local: String): Boolean = VersionCompare.isNewer(remote, local)
 
     private class InstallException(cause: Throwable) : IOException(cause)
 

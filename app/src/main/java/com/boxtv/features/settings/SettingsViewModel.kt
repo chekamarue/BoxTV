@@ -65,6 +65,7 @@ class SettingsViewModel(
     private val sourceDao: SourceDao,
     private val sourceRepository: SourceRepository,
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val connectivity: ConnectivityObserver,
     private val epgDao: tv.own.owntv.core.database.dao.EpgDao,
     private val importFinalizer: tv.own.owntv.core.sync.ImportFinalizer,
@@ -255,6 +256,15 @@ class SettingsViewModel(
 
     val livePreviewEnabled: StateFlow<Boolean> = settings.livePreviewEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    // Global "Hide adult content" switch (Settings quick toggle). Eager: every content VM reads the
+    // same store, and the default must be visible before the first composition of any screen.
+    val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setHideAdultContent(enabled: Boolean) {
+        viewModelScope.launch { adultFilterPrefs.setHideAdultContent(enabled) }
+    }
 
     val livePreviewPanelActive: StateFlow<Boolean> = settings.livePreviewPanelActive
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -504,14 +514,17 @@ class SettingsViewModel(
     val startupChannelQuery: StateFlow<String> = _startupChannelQuery.asStateFlow()
     private val startupChannelRefresh = MutableStateFlow(0)
 
+    private data class StartupChannelRequest(val profileId: Long, val query: String, val hideAdult: Boolean)
+
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     val startupChannelResults: StateFlow<List<tv.own.owntv.core.database.entity.ChannelEntity>> =
         combine(
             settings.activeProfileId,
             _startupChannelQuery.debounce(180),
             startupChannelRefresh,
-        ) { profileId, query, _ -> profileId to query }
-            .mapLatest { (profileId, query) -> loadStartupChannelResults(profileId, query) }
+            hideAdultContent,
+        ) { profileId, query, _, hideAdult -> StartupChannelRequest(profileId, query, hideAdult) }
+            .mapLatest { request -> loadStartupChannelResults(request) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun setStartupChannelQuery(query: String) { _startupChannelQuery.value = query }
@@ -535,9 +548,9 @@ class SettingsViewModel(
     }
 
     private suspend fun loadStartupChannelResults(
-        profileId: Long,
-        query: String,
+        request: StartupChannelRequest,
     ): List<tv.own.owntv.core.database.entity.ChannelEntity> {
+        val profileId = request.profileId
         if (profileId < 0L) return emptyList()
         val sources = sourceDao.observeForProfile(profileId).first().filter { it.syncLive }
         val defaultSourceId = settings.defaultSourceId.first()
@@ -552,7 +565,7 @@ class SettingsViewModel(
         val hiddenCategoryIds = tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
             categoryDao.observe(sourceIds, tv.own.owntv.core.model.MediaType.LIVE).first(),
             customizations.hiddenCategories,
-            isKids,
+            isKids || request.hideAdult,
         )
         return channelDao.searchList(query.trim(), sourceIds, 500)
             .asSequence()

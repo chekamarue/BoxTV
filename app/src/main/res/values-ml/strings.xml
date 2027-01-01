@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">അന്തർനിർമ്മിത മെറ്റാഡാറ്റ സേവനം BoxTV ഉപയോഗിക്കുന്ന എല്ലാവരും പങ്കിടുന്നു, അതിനാൽ ഓരോ ഉപകരണത്തിനും ഓരോ ദിവസവും സ്വന്തം വിഹിതം ലഭിക്കും. വിഹിതം തീർന്നാൽ പോസ്റ്ററുകളും വിവരണങ്ങളും അത് വീണ്ടും നിറയുന്നതുവരെ താൽക്കാലികമായി നിർത്തും — നിങ്ങളുടെ പ്ലേലിസ്റ്റിലെ വിവരങ്ങൾ പതിവുപോലെ പ്രവർത്തിക്കും. സ്വന്തം TMDB API കീയോ സെർവറോ ചേർത്താൽ ഈ പരിധി ഇല്ലാതാകും: അത് സൗജന്യമാണ്, വ്യക്തിഗത കീയ്ക്ക് പ്രായോഗികമായി പരിധിയില്ല.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · സജ്ജീകരണം വേണ്ട</string>
     <string name="settings_open_subtitles_access_priority">BoxTV-യുടെ പങ്കിട്ട Worker ഉപയോഗിക്കാൻ രണ്ടും ശൂന്യമായി വിടുക. കസ്റ്റം Worker URL-ന് നേരിട്ടുള്ള API കീയേക്കാൾ മുൻഗണനയുണ്ട്. അക്കൗണ്ട് സെഷനുകൾ പ്രൊഫൈൽ പ്രത്യേകമായി തുടരും.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">BoxTV-യുടെ എല്ലാ ട്രാഫിക്കും പ്ലേബാക്കും ഒരു HTTP പ്രോക്സിയിലൂടെ അയയ്ക്കുക.</string>
     <string name="settings_restore_remote_description">അതേ Wi-Fi-യിലുള്ള ഫോണിലോ ടാബ്‌ലെറ്റിലോ കമ്പ്യൂട്ടറിലോ QR സ്കാൻ ചെയ്യുക (അല്ലെങ്കിൽ URL തുറക്കുക), ഈ PIN നൽകുക, നിങ്ങളുടെ BoxTV ബാക്കപ്പ് ഫയൽ തിരഞ്ഞെടുത്ത് Send to TV ടാപ്പ് ചെയ്യുക. തുടർന്ന് ഇവിടെ എന്തൊക്കെ പുനഃസ്ഥാപിക്കണമെന്ന് തിരഞ്ഞെടുക്കാം.</string>
     <string name="settings_surround_forced_description">സറൗണ്ട് — ഡോൾബി/DTS ഒരു യഥാർത്ഥ 5.1/7.1 റിസീവറിലേക്ക് അയയ്ക്കുക. അത് നിശ്ശബ്ദമാകുകയോ സ്റ്റട്ടർ ചെയ്യുകയോ ചെയ്താൽ, BoxTV ഇപ്പോഴും സ്റ്റീരിയോയിലേക്ക് മടങ്ങുകയും നിങ്ങളെ അറിയിക്കുകയും ചെയ്യും.</string>
     <string name="setup_byo_source_description">BoxTV ഒരു പ്ലെയറാണ് — നിങ്ങളുടെ സ്വന്തം Xtream, M3U, അല്ലെങ്കിൽ Stalker ഉറവിടം നൽകുക.</string>
     <string name="setup_disclaimer">BoxTV ഒരു മീഡിയ പ്ലെയർ മാത്രമാണ്. ഇതിൽ ചാനലുകളോ പ്ലേലിസ്റ്റുകളോ ഉള്ളടക്കമോ ഉൾപ്പെടുന്നില്ല. നിങ്ങൾക്ക് നിയമപരമായി ആക്‌സസ് ചെയ്യാനാകുന്ന സ്വന്തം Xtream, M3U, അല്ലെങ്കിൽ Stalker ഉറവിടങ്ങൾ ചേർക്കേണ്ട ഉത്തരവാദിത്തം നിങ്ങൾക്കാണ്.</string>
     <string name="setup_set_up_owntv">BoxTV സജ്ജമാക്കുക</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> തയ്യാറാണ് (നിങ്ങളുടെ പക്കലുള്ളത് v<xliff:g id="current">%2$s</xliff:g> ആണ്).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV अपഡേറ്റ് ചെയ്തിരിക്കുന്നു. പുതിയ വേർഷൻ ഉപയോഗിക്കാൻ ആപ്പ് पुनः ആരംഭിക്കുക.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV-ന് ഈ ഫോൾഡർ ഇവിടെ സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. പേര് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ മറ്റൊരു സ്ഥാനം തിരഞ്ഞെടുക്കുക.</string>
 </resources>

@@ -114,6 +114,7 @@ class HomeViewModel(
     private val categoryDao: CategoryDao,
     private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val profileDao: ProfileDao,
     private val heroPreviewEngine: HeroPreviewEngine,
     private val historyDao: tv.own.owntv.core.database.dao.HistoryDao,
@@ -121,6 +122,10 @@ class HomeViewModel(
     private val metadata: MetadataRepository,
     private val trendingDao: TrendingDao,
 ) : ViewModel() {
+    /** Global "Hide adult content" switch (Settings quick toggle). */
+    private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
@@ -161,6 +166,11 @@ class HomeViewModel(
                 reloadRequests.emit(null)
             }
         }
+        viewModelScope.launch {
+            hideAdultContent.drop(1).collect {
+                reloadRequests.emit(null)
+            }
+        }
     }
 
     // --- Batch 7: the single most-recent resumable item, for the shared top-bar Continue chip. ---
@@ -175,24 +185,32 @@ class HomeViewModel(
     private suspend fun resolveContinue(
         pid: Long,
         h: tv.own.owntv.core.database.entity.WatchHistoryEntity,
-    ): ContinueTarget? = when (h.mediaType) {
-        MediaType.MOVIE -> movieDao.getById(h.itemId)?.let { m ->
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, m.categoryId, profileDao, categoryDao)) return@let null
-            val pos = progressDao.get(pid, MediaType.MOVIE, m.id)?.positionMs ?: 0L
-            ContinueTarget(ContinueKind.MOVIE, m.name, if (pos > 0) ContinueAction.RESUME else ContinueAction.PLAY, movieId = m.id, positionMs = pos)
-        }
-        MediaType.EPISODE -> seriesDao.getEpisodeById(h.itemId)?.let { ep ->
-            seriesDao.getSeriesById(ep.seriesId)?.let { s ->
-                if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, s.categoryId, profileDao, categoryDao)) return@let null
-                val pos = progressDao.get(pid, MediaType.EPISODE, ep.id)?.positionMs ?: 0L
-                ContinueTarget(ContinueKind.EPISODE, s.name, if (pos > 0) ContinueAction.RESUME else ContinueAction.NEXT_UP, seriesId = ep.seriesId, episodeId = ep.id, positionMs = pos)
+    ): ContinueTarget? {
+        // One memoized pass per continue resolution: the profile/source gates below already read the
+        // category, so a shared verdict avoids re-querying it for the same id.
+        val pass = com.boxtv.features.settings.AdultFilter.Pass(categoryDao)
+        return when (h.mediaType) {
+            MediaType.MOVIE -> movieDao.getById(h.itemId)?.let { m ->
+                if (hideAdultContent.value && pass.isAdult(m.categoryId)) return@let null
+                if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, m.categoryId, profileDao, categoryDao)) return@let null
+                val pos = progressDao.get(pid, MediaType.MOVIE, m.id)?.positionMs ?: 0L
+                ContinueTarget(ContinueKind.MOVIE, m.name, if (pos > 0) ContinueAction.RESUME else ContinueAction.PLAY, movieId = m.id, positionMs = pos)
             }
+            MediaType.EPISODE -> seriesDao.getEpisodeById(h.itemId)?.let { ep ->
+                seriesDao.getSeriesById(ep.seriesId)?.let { s ->
+                    if (hideAdultContent.value && pass.isAdult(s.categoryId)) return@let null
+                    if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, s.categoryId, profileDao, categoryDao)) return@let null
+                    val pos = progressDao.get(pid, MediaType.EPISODE, ep.id)?.positionMs ?: 0L
+                    ContinueTarget(ContinueKind.EPISODE, s.name, if (pos > 0) ContinueAction.RESUME else ContinueAction.NEXT_UP, seriesId = ep.seriesId, episodeId = ep.id, positionMs = pos)
+                }
+            }
+            MediaType.LIVE -> channelDao.getById(h.itemId)?.let { c ->
+                if (hideAdultContent.value && pass.isAdult(c.categoryId)) return@let null
+                if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, c.categoryId, profileDao, categoryDao)) return@let null
+                ContinueTarget(ContinueKind.LIVE, c.name, ContinueAction.LAST_CHANNEL, channelId = c.id)
+            }
+            else -> null
         }
-        MediaType.LIVE -> channelDao.getById(h.itemId)?.let { c ->
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, c.categoryId, profileDao, categoryDao)) return@let null
-            ContinueTarget(ContinueKind.LIVE, c.name, ContinueAction.LAST_CHANNEL, channelId = c.id)
-        }
-        else -> null
     }
 
     private val _heroFocused = MutableStateFlow(false)
@@ -309,24 +327,34 @@ class HomeViewModel(
     private suspend fun loadHomeData(profileId: Long) {
         val previous = _uiState.value
         val data = feed.load(profileId)
+        val hideAdult = hideAdultContent.value
+        // One memoized pass for every home filter: trending/hero/continuations/rails/guides share the
+        // same category ids, so each distinct id is resolved once per load instead of once per row.
+        val pass = com.boxtv.features.settings.AdultFilter.Pass(categoryDao)
+        val trendingItems = if (hideAdult) data.trendingItems.filterNot { isAdultTrending(it, pass) } else data.trendingItems
+        val heroItems = if (hideAdult) data.heroItems.filterNot { isAdultHero(it, pass) } else data.heroItems
+        val continueMovies = if (hideAdult) data.continueMovies.filterNot { isAdultMovieContinuation(it, pass) } else data.continueMovies
+        val continueSeries = if (hideAdult) data.continueSeries.filterNot { isAdultSeriesContinuation(it, pass) } else data.continueSeries
+        val recentLive = if (hideAdult) data.recentLive.filterNot { pass.isAdult(it.categoryId) } else data.recentLive
+        val favoriteLive = if (hideAdult) data.favoriteLive.filterNot { pass.isAdult(it.categoryId) } else data.favoriteLive
         _uiState.value = HomeUiState(
-            trendingItems = data.trendingItems,
+            trendingItems = trendingItems,
             activeTrendingIndex = previous.activeTrendingIndex
-                .coerceIn(0, (data.trendingItems.size - 1).coerceAtLeast(0)),
+                .coerceIn(0, (trendingItems.size - 1).coerceAtLeast(0)),
             trendingPreferredLanguage = data.trendingPreferredLanguage,
-            trendingSeasonCounts = data.trendingSeasonCounts,
-            heroItems = data.heroItems,
+            trendingSeasonCounts = data.trendingSeasonCounts.filterKeys { id -> trendingItems.any { it is TrendingHomeItem.Series && it.series.id == id } },
+            heroItems = heroItems,
             activeHeroIndex = 0,
-            continueMovies = data.continueMovies,
-            continueSeries = data.continueSeries,
-            heroMetadata = previous.heroMetadata.filterKeys { key -> data.heroItems.any { it.homeKey == key } },
+            continueMovies = continueMovies,
+            continueSeries = continueSeries,
+            heroMetadata = previous.heroMetadata.filterKeys { key -> heroItems.any { it.homeKey == key } },
             continuationArtwork = previous.continuationArtwork
-                .filterKeys { key -> data.continueSeries.any { it.stableKey == key } },
-            recentLive = data.recentLive,
-            favoriteLive = data.favoriteLive,
+                .filterKeys { key -> continueSeries.any { it.stableKey == key } },
+            recentLive = recentLive,
+            favoriteLive = favoriteLive,
             config = data.config,
-            recentGuide = data.recentGuide,
-            favoriteGuide = data.favoriteGuide,
+            recentGuide = if (hideAdult) filterAdultGuide(data.recentGuide, pass) else data.recentGuide,
+            favoriteGuide = if (hideAdult) filterAdultGuide(data.favoriteGuide, pass) else data.favoriteGuide,
             isLoading = false,
         )
         tv.own.owntv.core.util.Perf.stamp("home-data")
@@ -390,6 +418,35 @@ class HomeViewModel(
             ?: series.backdropUrl?.takeIf { it.isNotBlank() }
             ?: series.posterUrl?.takeIf { it.isNotBlank() }
     }
+
+    private suspend fun filterAdultGuide(guide: GuideSliceState, pass: com.boxtv.features.settings.AdultFilter.Pass): GuideSliceState {
+        val channels = guide.channels.filterNot { pass.isAdult(it.categoryId) }
+        if (channels.size == guide.channels.size) return guide
+        val visibleIds = channels.map { it.id }.toSet()
+        return guide.copy(
+            channels = channels,
+            programmes = guide.programmes.filterKeys { it in visibleIds },
+        )
+    }
+
+    private suspend fun isAdultTrending(item: TrendingHomeItem, pass: com.boxtv.features.settings.AdultFilter.Pass): Boolean = when (item) {
+        is TrendingHomeItem.Movie -> pass.isAdult(item.movie.categoryId)
+        is TrendingHomeItem.Series -> pass.isAdult(item.series.categoryId)
+    }
+
+    private suspend fun isAdultHero(item: HeroItem, pass: com.boxtv.features.settings.AdultFilter.Pass): Boolean = when (item) {
+        is HeroItem.MovieHero -> pass.isAdult(item.movie.categoryId)
+        is HeroItem.SeriesHero -> pass.isAdult(item.series.categoryId)
+        is HeroItem.LiveHero -> pass.isAdult(item.channel.categoryId)
+    }
+
+    private suspend fun isAdultMovieContinuation(item: LauncherContinuationItem, pass: com.boxtv.features.settings.AdultFilter.Pass): Boolean =
+        movieDao.getById(item.sourceItemId)?.let { pass.isAdult(it.categoryId) } ?: true
+
+    private suspend fun isAdultSeriesContinuation(item: LauncherContinuationItem, pass: com.boxtv.features.settings.AdultFilter.Pass): Boolean =
+        seriesDao.getEpisodeById(item.sourceItemId)?.let { ep ->
+            seriesDao.getSeriesById(ep.seriesId)?.let { pass.isAdult(it.categoryId) }
+        } ?: true
 
     private suspend fun currentProfileId(): Long? {
         val preferred = settings.activeProfileId.first()

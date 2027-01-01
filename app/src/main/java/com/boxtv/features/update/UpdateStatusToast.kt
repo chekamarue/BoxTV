@@ -52,6 +52,7 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
     LaunchedEffect(state) {
         when (state) {
             BoxTVUpdateManager.State.UpToDate -> { delay(2_000); manager.reset(); onDone() }
+            BoxTVUpdateManager.State.Installed -> { delay(2_000); manager.reset(); onDone() }
             is BoxTVUpdateManager.State.Failed -> { delay(2_500); manager.reset(); onDone() }
             is BoxTVUpdateManager.State.Available -> runCatching { focus.requestFocus() }
             BoxTVUpdateManager.State.Idle -> onDone()
@@ -95,7 +96,14 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
                     // "What's New" opens the full changelog dialog (same view the manual check uses);
                     // both update paths show the changelog before downloading.
                     OwnTVButton(stringResource(R.string.update_whats_new), onClick = onViewChangelog, modifier = Modifier.focusRequester(focus))
-                    OwnTVButton(stringResource(R.string.update_later), onClick = onDone, style = OwnTVButtonStyle.SECONDARY)
+                    OwnTVButton(
+                        stringResource(R.string.update_later),
+                        onClick = {
+                            manager.dismissOffered()
+                            onDone()
+                        },
+                        style = OwnTVButtonStyle.SECONDARY,
+                    )
                 }
             }
             is BoxTVUpdateManager.State.Downloading -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -103,6 +111,10 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.update_downloading, s.percent), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
+            BoxTVUpdateManager.State.Installed -> Text(
+                stringResource(R.string.update_installed),
+                style = MaterialTheme.typography.bodyMedium, color = colors.onSurface,
+            )
         }
     }
 }

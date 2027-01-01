@@ -9,7 +9,7 @@
 > (e.g. `(community PR #40 by @codeVerine)`). Issue numbers that are part of a title (e.g. `(#57)`) are
 > fine; explanatory parentheticals are not. Descriptions belong in CHANGELOG.md, never here.
 
-## v4.2.5 — unreleased
+## v4.3.0 — unreleased
 
 ### ✨ New features
 
@@ -28,6 +28,7 @@
 - **🔀 Send, receive or merge — you pick the direction and what travels**
 - **👁️ See exactly what a sync will change before it changes anything**
 - **🪦 A deletion now stays deleted on both devices**
+- **🔞 Hide adult content, on by default for every profile**
 
 ### 🐛 Fixes
 
@@ -37,6 +38,11 @@
 - **Guide auto-match now works for non-Latin channel names** (community PR by @Sekator778)
 - **⚡ Guide auto-match finishes in seconds instead of minutes**
 - **Blank poster tiles now show the poster OwnTV already found**
+- **🔞 Hiding adult content no longer re-reads the database for every row**
+- **🔒 A PIN-protected profile now shows a lock, not a gear**
+- **⬆️ The update dialog now says when the update installed**
+- **📁 A folder BoxTV cannot create now says so, instead of vanishing**
+- **⚡ The startup auto-refresh check no longer touches the main thread**
 
 ## v4.2.4 — 2026-08-27
 

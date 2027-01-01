@@ -37,12 +37,21 @@ class DownloadsViewModel(
     private val profileDao: tv.own.owntv.core.database.dao.ProfileDao,
     private val customize: CustomizationStore,
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val downloadManager: DownloadManager,
     val player: OwnTVPlayer,
     private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher,
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
     private val metadata: tv.own.owntv.core.metadata.MetadataRepository,
 ) : ViewModel() {
+
+    /** Raw inputs for one downloads emission — the adult filter is suspend, so it runs in mapLatest. */
+    private data class DownloadInputs(
+        val list: List<DownloadEntity>,
+        val custMovie: SectionCustomizations,
+        val custSeries: SectionCustomizations,
+        val hideAdult: Boolean,
+    )
 
     /**
      * The profile's downloads, minus rows whose movie/series the user has hidden — a hidden title
@@ -55,35 +64,56 @@ class DownloadsViewModel(
             if (pid < 0) {
                 flowOf(emptyList())
             } else {
+                // The combine emits raw inputs; the actual filtering is suspend (the adult pass queries
+                // the database), so mapLatest does it per emission instead of inside the transform.
                 combine(
                 downloadDao.observeForProfile(pid),
                 customize.observe(pid, MediaType.MOVIE),
                 customize.observe(pid, MediaType.SERIES),
                 profileDao.observeById(pid),
-            ) { list, custMovie, custSeries, profile ->
-                if (custMovie.hiddenItems.isEmpty() && custSeries.hiddenItems.isEmpty() && profile?.isKids != true) list
-                else list.filterNot { isHidden(it, custMovie, custSeries, profile?.isKids == true) }
+                hideAdultContent,
+            ) { list, custMovie, custSeries, profile, hideAdultSetting ->
+                    DownloadInputs(list, custMovie, custSeries, profile?.isKids == true || hideAdultSetting)
+                }
+                .mapLatest { (list, custMovie, custSeries, hideAdult) ->
+                    if (custMovie.hiddenItems.isEmpty() && custSeries.hiddenItems.isEmpty() && !hideAdult) list
+                    else filterHidden(list, custMovie, custSeries, hideAdult)
                 }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /**
+     * Hides the rows the profile/customize/adult gates reject. One [com.boxtv.features.settings.AdultFilter.Pass]
+     * for the whole list: each distinct category id is resolved once instead of once per row (N+1).
+     */
+    private suspend fun filterHidden(
+        list: List<DownloadEntity>,
+        custMovie: SectionCustomizations,
+        custSeries: SectionCustomizations,
+        hideAdult: Boolean,
+    ): List<DownloadEntity> {
+        val pass = com.boxtv.features.settings.AdultFilter.Pass(categoryDao)
+        return list.filterNot { isHidden(it, custMovie, custSeries, hideAdult, pass) }
+    }
+
     private suspend fun isHidden(
         d: DownloadEntity,
         custMovie: SectionCustomizations,
         custSeries: SectionCustomizations,
-        isKidsProfile: Boolean,
+        hideAdult: Boolean,
+        pass: com.boxtv.features.settings.AdultFilter.Pass,
     ): Boolean = when (d.mediaType) {
         MediaType.MOVIE -> movieDao.getById(d.itemId)?.let { movie ->
             CustomizeKeys.movie(movie) in custMovie.hiddenItems ||
-                (isKidsProfile && tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(movie.categoryId?.let { categoryDao.getById(it)?.name }))
-        } ?: isKidsProfile
+                (hideAdult && pass.isAdult(movie.categoryId))
+        } ?: hideAdult
         MediaType.EPISODE -> seriesDao.getEpisodeById(d.itemId)
             ?.let { ep -> seriesDao.getSeriesById(ep.seriesId) }
             ?.let { series ->
                 CustomizeKeys.series(series) in custSeries.hiddenItems ||
-                    (isKidsProfile && tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(series.categoryId?.let { categoryDao.getById(it)?.name }))
-            } ?: isKidsProfile
+                    (hideAdult && pass.isAdult(series.categoryId))
+            } ?: hideAdult
         else -> false
     }
 
@@ -105,6 +135,10 @@ class DownloadsViewModel(
 
     private val _lastPlayedId = MutableStateFlow<Long?>(null)
     val lastPlayedId: StateFlow<Long?> = _lastPlayedId.asStateFlow()
+
+    /** Global "Hide adult content" switch (Settings quick toggle). */
+    private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     /** "External player" for downloadable content — the screen must NOT open the fullscreen in-app player
      *  when on (mounting it spins up an mpv instance even though play() branched to the external app).
@@ -151,12 +185,16 @@ class DownloadsViewModel(
      */
     private suspend fun isDownloadAllowed(download: DownloadEntity, profileId: Long): Boolean = when (download.mediaType) {
         MediaType.MOVIE -> movieDao.getById(download.itemId)?.let {
-            tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, it.categoryId, profileDao, categoryDao)
-        } ?: (profileDao.getById(profileId)?.let { !it.isKids } ?: false)
+            (!hideAdultContent.value || !com.boxtv.features.settings.AdultFilter.isAdult(it.categoryId, categoryDao)) &&
+                tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, it.categoryId, profileDao, categoryDao)
+        } ?: (profileDao.getById(profileId)?.let { !it.isKids && !hideAdultContent.value } ?: false)
         MediaType.EPISODE -> seriesDao.getEpisodeById(download.itemId)
             ?.let { seriesDao.getSeriesById(it.seriesId) }
-            ?.let { tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, it.categoryId, profileDao, categoryDao) }
-            ?: (profileDao.getById(profileId)?.let { !it.isKids } ?: false)
+            ?.let {
+                (!hideAdultContent.value || !com.boxtv.features.settings.AdultFilter.isAdult(it.categoryId, categoryDao)) &&
+                    tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, it.categoryId, profileDao, categoryDao)
+            }
+            ?: (profileDao.getById(profileId)?.let { !it.isKids && !hideAdultContent.value } ?: false)
         else -> true
     }
 

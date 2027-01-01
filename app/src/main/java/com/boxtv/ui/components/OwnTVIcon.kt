@@ -31,6 +31,9 @@ enum class OwnTVIcon {
     // both panel width and focus highlight, SKIP_NEXT was both channel paging and autoplay-next.
     DNS, PANEL_WIDTH, FOCUS_HIGHLIGHT, CH_NAV, AUTOPLAY_NEXT, LIVE_DOT, SEEK_BACK, SEEK_FORWARD, MORE,
     REMOTE_CHANNEL_UP, REMOTE_CHANNEL_DOWN, PAGE_TOWARD_FIRST, PAGE_TOWARD_LAST,
+    // A padlock, so a locked profile does not borrow SETTINGS' gear (one glyph, two jobs — same
+    // reasoning as DNS/PANEL_WIDTH above).
+    LOCK,
 }
 
 @Composable
@@ -610,6 +613,13 @@ fun OwnTVIcon(
                 drawArc(tint, 0f, 314.1f, false, p(3.5f, 3.5f), Size(17f * s, 17f * s), style = stroke)
                 drawLineStroke(p(20.8f, 3.6f), p(20.8f, 8.6f), tint, stroke)
                 drawLineStroke(p(20.8f, 8.6f), p(15.8f, 8.6f), tint, stroke)
+            }
+            OwnTVIcon.LOCK -> { // Padlock: body with a shackle arc over it — a locked profile's badge.
+                drawRoundRectStroke(p(4.5f, 10.5f), p(19.5f, 21f), 2.5f * s, tint, stroke)
+                // Top half of an ellipse whose ends land exactly on the body's top edge (y=10.5):
+                // start 180° (9 o'clock), sweep counterclockwise through 12 o'clock to 3 o'clock.
+                drawArc(tint, 180f, -180f, false, p(7.5f, 3.5f), Size(9f * s, 14f * s), style = stroke)
+                drawCircle(tint, 1.6f * s, p(12f, 15.7f))
             }
     }
     }

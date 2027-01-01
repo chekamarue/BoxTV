@@ -1,6 +1,6 @@
 # Changelog
 
-## v4.2.5 — unreleased
+## v4.3.0 — unreleased
 
 ### ⋯ More: the last item on the sidebar
 
@@ -114,6 +114,17 @@
 - **The companion phone/browser form** offers 1, 2, 7, 14 and 30-day presets; any other figure is dialled
   in on the television.
 
+### 🔞 Hide adult content
+
+- **A global switch, on by default, hides adult content for every profile.** Settings → Quick → *Hide
+  adult content* blocks the categories a provider names as adult (18+, XXX, Pornography and the like,
+  in any script) from every screen — Live TV, the TV Guide, Movies, Series, Search, Home rails,
+  Downloads and the startup channel — and from playback, catch-up and downloads that would otherwise
+  bypass the lists. The switch is stored per television, not per profile, so a kids profile stays
+  hard-blocked on top of it and an ordinary profile only loses the adult categories while it is on.
+  Turning it off brings those categories back exactly where they were; Customize still lists them,
+  because that is where you correct hidden categories.
+
 ### 🐛 Bug fixes
 
 - **Live TV's catch-up list now reaches back a full week, like the TV Guide already did.** The list was
@@ -135,6 +146,26 @@
   that poster from then on, along with every duplicate copy of the same film (the 4K listing and the
   ordinary one fill together). Nothing extra is downloaded while you scroll — only what is already stored
   on the television is reused, so a title nothing has been found for yet still shows the placeholder.
+- **Hiding adult content no longer re-reads the database for every row.** Every screen that filters a
+  list — Home rails, Search, Downloads — used to ask the database for each row's category one at a time,
+  so a hundred rows meant a hundred queries. Filtering now resolves each distinct category once per pass
+  and memoizes the verdict, which turns the per-row reads into one read per distinct category. The
+  one-off playback gates (play, catch-up, download) keep the single-read path — one check, no list.
+- **A PIN-protected profile now shows a lock, not a gear.** The badge on a locked profile avatar used
+  the Settings icon, which means "Settings" everywhere else in the app; it is now a padlock, and the
+  icon itself was added for this.
+- **The update dialog now says when the update installed.** The installer's success confirmation used
+  to leave the dialog and the status toast sitting on "Downloading" forever; both now show a
+  confirmation and close.
+- **A folder BoxTV cannot create now says so, instead of vanishing.** The New-folder dialog closed
+  silently when the filesystem refused the directory (read-only mount, name clash, full volume) and
+  the folder never appeared. The dialog now stays open with the reason, so the name can be corrected.
+- **The startup auto-refresh check no longer touches the main thread.** The cold-start check reads
+  the database (sources, sync timestamps, programme counts) before deciding what to enqueue; that
+  work now runs on the IO dispatcher, and the migration guide-refill pays one total count instead of
+  one count per source on every upgrading install.
+- **CI no longer builds the same release twice on a tag.** The size guard now runs on the signed
+  artifact that actually ships, so a tag pays for one assemble instead of two.
 
 ## v4.2.4 — 2026-08-27
 

@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.profile.ProfileManager
-import tv.own.owntv.core.util.Pin
 import tv.own.owntv.core.settings.SettingsRepository
 
 /**
@@ -70,18 +69,8 @@ class ProfilesViewModel(
         viewModelScope.launch { manager.edit(profile, name, avatarId, isKids, pin) }
     }
 
-    fun rename(profile: ProfileEntity, name: String) {
-        viewModelScope.launch { profileDao.update(profile.copy(name = name.ifBlank { profile.name })) }
-    }
-
-    fun setKids(profile: ProfileEntity, isKids: Boolean) {
-        viewModelScope.launch { profileDao.update(profile.copy(isKids = isKids)) }
-    }
-
-    fun setPin(profile: ProfileEntity, pin: String?) {
-        viewModelScope.launch { profileDao.setPin(profile.id, pin?.takeIf { it.isNotBlank() }?.let { Pin.hash(it) }) }
-    }
-
+    // The three edit shortcuts that used to sit here (rename / setKids / setPin) were dead: the
+    // management screen goes through create/edit/delete above, which own the full edit contract.
     fun delete(profile: ProfileEntity) {
         viewModelScope.launch { manager.delete(profile) }
     }

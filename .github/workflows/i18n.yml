@@ -89,6 +89,10 @@ jobs:
         run: python3 tools/i18n/check_number_locale.py
       - name: Bounded Compose text overflow
         run: python3 tools/i18n/check_text_overflow.py
+      # The app's own strings.xml holds BoxTV copy core has never seen; a new key added to
+      # values/ alone renders English in the other twenty-six locales with nothing objecting.
+      - name: App-string locale coverage
+        run: python3 tools/i18n/check_locale_coverage.py
 
   pseudo:
     # Builds the debug + release standard APKs and inspects their resource tables. Heavier than the

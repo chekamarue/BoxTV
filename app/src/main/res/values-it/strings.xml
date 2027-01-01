@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">Il servizio di metadati integrato è condiviso da tutti gli utenti di BoxTV, quindi ogni dispositivo riceve ogni giorno la propria quota. Se esaurisci la tua quota, locandine e descrizioni si interrompono finché non viene rinnovata: le informazioni della tua playlist continuano a funzionare normalmente. Aggiungere una tua chiave API TMDB o un tuo server elimina il limite: è gratuito e una chiave personale non ha praticamente alcun limite.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · nessuna configurazione</string>
     <string name="settings_open_subtitles_access_priority">Lascia entrambi i campi vuoti per usare il Worker condiviso di BoxTV. Un URL Worker personalizzato ha priorità su una chiave API diretta. Le sessioni dell’account restano specifiche per profilo.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">Instrada tutto il traffico e la riproduzione di BoxTV attraverso un proxy HTTP.</string>
     <string name="settings_restore_remote_description">Da un telefono, un tablet o un computer connesso alla stessa rete Wi-Fi, scansiona il codice QR (oppure apri l\'URL), inserisci questo PIN, scegli il file di backup di BoxTV e tocca Invia alla TV. Qui potrai quindi scegliere cosa ripristinare.</string>
     <string name="settings_surround_forced_description">Surround — invia Dolby/DTS a un vero ricevitore 5.1/7.1. Se l\'audio va in muto o ha degli intoppi, BoxTV torna comunque allo stereo e te lo segnala.</string>
     <string name="setup_byo_source_description">BoxTV è un player: aggiungi la tua fonte Xtream, M3U o Stalker.</string>
     <string name="setup_disclaimer">BoxTV è solo un player multimediale. Non include canali, playlist né contenuti. Sei responsabile dell\'aggiunta delle tue fonti Xtream, M3U o Stalker accessibili legalmente.</string>
     <string name="setup_set_up_owntv">Configura BoxTV</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> è pronto (hai la v<xliff:g id="current">%2$s</xliff:g>).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV è stato aggiornato. Riavvia l'app per usare la nuova versione.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV non ha potuto creare questa cartella qui. Controlla il nome e riprova, oppure scegli un'altra posizione.</string>
 </resources>

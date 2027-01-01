@@ -109,6 +109,7 @@ class LiveViewModel(
     private val profileDao: ProfileDao,
     private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val xtreamClient: XtreamClient,
     private val customize: CustomizationStore,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
@@ -129,6 +130,11 @@ class LiveViewModel(
     val moveState: StateFlow<ChannelMoveState?> = _moveState.asStateFlow()
 
     val livePreviewEnabled: StateFlow<Boolean> = settings.livePreviewEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    /** Global "Hide adult content" switch (Settings quick toggle). Eager: the playback paths read
+     *  [StateFlow.value] synchronously, so a stale default would let one adult channel through. */
+    private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     /** Channels pinned to mpv ("compatibility mode") — opened straight on mpv, bypassing ExoPlayer. Eagerly
@@ -423,11 +429,11 @@ class LiveViewModel(
             if (c.profileId < 0) {
                 flowOf(emptySet())
             } else {
-                combine(categoryDao.observe(c.sourceIds, MediaType.LIVE), custom, profileDao.observeById(c.profileId)) { cats, cust, profile ->
+                combine(categoryDao.observe(c.sourceIds, MediaType.LIVE), custom, profileDao.observeById(c.profileId), hideAdultContent) { cats, cust, profile, hideAdultSetting ->
                     tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
                         cats,
                         cust.hiddenCategories,
-                        profile?.isKids == true,
+                        profile?.isKids == true || hideAdultSetting,
                     )
                 }
             }
@@ -449,14 +455,16 @@ class LiveViewModel(
                 // Catch-up sits between History and All, but ONLY when the provider actually advertises
                 // an archive — otherwise every user without catch-up gets a folder that can never fill.
                 channelDao.observeCatchupCount(c.sourceIds.ifEmpty { listOf(-1L) }).distinctUntilChanged(),
-                profileDao.observeById(c.profileId),
-            ) { cats, cust, sort, catchupCount, profile ->
+                combine(profileDao.observeById(c.profileId), hideAdultContent) { profile, hideAdultSetting -> profile to hideAdultSetting },
+            ) { cats, cust, sort, catchupCount, adultState ->
                 // A–Z also sorts the category folders (custom categories included); manually moved
                 // categories stay pinned first. Custom categories ride the SAME customization keys,
                 // so renames/hides/reorders apply to them with no extra code (#87).
+                val (profile, hideAdultSetting) = adultState
                 val kids = profile?.isKids == true
-                val visibleCats = if (kids) cats.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cats
-                val visibleCustoms = if (kids) cust.customCategories.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cust.customCategories
+                val hideAdult = kids || hideAdultSetting
+                val visibleCats = if (hideAdult) cats.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cats
+                val visibleCustoms = if (hideAdult) cust.customCategories.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cust.customCategories
                 val folders = visibleCats.applyCustomizationsWithCustoms(cust, visibleCustoms, alphaRest = sort == SettingsRepository.SortMode.ALPHA)
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = visibleCats.associateBy { it.id }
@@ -937,6 +945,7 @@ class LiveViewModel(
     suspend fun isVisibleToActiveProfile(channel: ChannelEntity): Boolean {
         val current = ctx.first { it.profileId >= 0L }
         if (channel.sourceId !in current.sourceIds) return false
+        if (hideAdultContent.value && isAdultCategory(channel.categoryId)) return false
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(current.profileId, channel.categoryId, profileDao, categoryDao)) return false
         val customizations = customize.observe(current.profileId, MediaType.LIVE).first()
         if (CustomizeKeys.channel(channel) in customizations.hiddenItems) return false
@@ -1170,6 +1179,7 @@ class LiveViewModel(
     fun playExternal(channel: ChannelEntity) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (hideAdultContent.value && isAdultCategory(channel.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, channel.categoryId, profileDao, categoryDao)) return@launch
             val source = withContext(Dispatchers.IO) { sourceDao.getById(channel.sourceId) }
             val url = if (streamUrlResolver.needsResolve(source)) {
@@ -1231,6 +1241,7 @@ class LiveViewModel(
      *  so the in-flight rebuild it owns isn't killed by its own play. */
     private suspend fun playChannel(channel: ChannelEntity) {
         val pid = currentProfileId() ?: return
+        if (hideAdultContent.value && isAdultCategory(channel.categoryId)) return
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, channel.categoryId, profileDao, categoryDao)) return
         // Live TV set to play externally: hand the channel over instead of tuning an in-app engine.
         // History is still recorded, so the channel shows up in History/Recently watched either way.
@@ -1951,6 +1962,7 @@ class LiveViewModel(
     fun playCatchupExternal(ch: ChannelEntity, programme: tv.own.owntv.core.database.entity.EpgProgrammeEntity) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (hideAdultContent.value && isAdultCategory(ch.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, ch.categoryId, profileDao, categoryDao)) return@launch
             val url = archiveUrls.forProgramme(ch, programme) ?: return@launch
             Log.i(ENGINE_TAG, "catch-up external '${ch.name}' prog='${programme.title}'")
@@ -1967,6 +1979,7 @@ class LiveViewModel(
     fun playCatchupProgramme(ch: ChannelEntity, programme: tv.own.owntv.core.database.entity.EpgProgrammeEntity) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (hideAdultContent.value && isAdultCategory(ch.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, ch.categoryId, profileDao, categoryDao)) return@launch
             val url = archiveUrls.forProgramme(ch, programme) ?: return@launch
             val sourceUa = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId)?.userAgent }
@@ -2165,6 +2178,11 @@ class LiveViewModel(
         val preferred = settings.activeProfileId.first()
         return if (preferred >= 0) profileDao.resolveExistingProfileId(preferred) else null
     }
+
+    /** True when the category behind [categoryId] classifies as adult. The global "Hide adult content"
+     *  switch blocks adult playback for every profile; kids profiles are blocked regardless. */
+    private suspend fun isAdultCategory(categoryId: Long?): Boolean =
+        com.boxtv.features.settings.AdultFilter.isAdult(categoryId, categoryDao)
 
     private fun pagingSource(key: LiveKey, c: Ctx, query: String, sort: SettingsRepository.SortMode): PagingSource<Int, ChannelEntity> =
         livePagingSource(

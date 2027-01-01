@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">Vestavěnou službu metadat sdílejí všichni uživatelé BoxTV, takže každé zařízení dostává každý den vlastní podíl. Pokud svůj podíl vyčerpáte, plakáty a popisy se pozastaví, dokud se podíl neobnoví — informace z vaší vlastní playlistu fungují dál normálně. Přidání vlastního klíče API TMDB nebo serveru toto omezení odstraní: je zdarma a osobní klíč prakticky žádný limit nemá.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · bez nastavování</string>
     <string name="settings_open_subtitles_access_priority">Pro společný Worker BoxTV nechte obojí prázdné. Vlastní adresa Workeru má přednost před přímým klíčem API. Přihlášení k účtu zůstává specifické pro profil.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">Odesílat veškerý provoz BoxTV i přehrávání přes HTTP proxy.</string>
     <string name="settings_restore_remote_description">Na telefonu, tabletu nebo počítači připojeném ke stejné síti Wi-Fi naskenujte QR kód (nebo otevřete adresu URL), zadejte tento PIN, vyberte soubor zálohy BoxTV a klepněte na Odeslat do TV. Potom zde vyberete, co chcete obnovit.</string>
     <string name="settings_surround_forced_description">Prostorový zvuk – posílejte Dolby/DTS do skutečného přijímače 5.1/7.1. Pokud ztichne nebo se zadrhává, BoxTV se i tak vrátí ke stereu a dá vám vědět.</string>
     <string name="setup_byo_source_description">BoxTV je přehrávač — přidejte vlastní zdroj Xtream, M3U nebo Stalker.</string>
     <string name="setup_disclaimer">BoxTV je pouze přehrávač médií. Neobsahuje žádné kanály, playlisty ani obsah. Za přidání vlastních legálně dostupných zdrojů Xtream, M3U nebo Stalker odpovídáte vy.</string>
     <string name="setup_set_up_owntv">Nastavení BoxTV</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> je připravena (máte v<xliff:g id="current">%2$s</xliff:g>).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV byl aktualizován. Restartujte aplikaci a použijte novou verzi.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV nem mohla tuto složku vytvořit. Zkontrolujte název a zkuste to znovu, nebo vyberte jiné umístění.</string>
 </resources>

@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">內建中繼資料服務由所有 BoxTV 使用者共用，因此每部裝置每天都有自己的額度。用完額度後，海報與簡介會暫停顯示，直到額度恢復；播放清單自帶的資訊不受影響。加入你自己的 TMDB API 金鑰或伺服器即可解除此限制：它是免費的，而且個人金鑰幾乎沒有限制。</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · 無需設定</string>
     <string name="settings_open_subtitles_access_priority">兩項都留空即使用 BoxTV 的共用 Worker。自訂 Worker 網址優先於直接填寫的 API 金鑰。帳號登入狀態仍依設定檔分別儲存。</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">透過 HTTP 代理伺服器傳送所有 BoxTV 流量及播放內容。</string>
     <string name="settings_restore_remote_description">在連接至相同 Wi-Fi 的手機、平板或電腦上掃描 QR 圖碼（或開啟網址），輸入此 PIN，選擇您的 BoxTV 備份檔案，然後點選「傳送至電視」。接著您可在此選擇要還原的內容。</string>
     <string name="settings_surround_forced_description">環繞音效 — 將 Dolby/DTS 傳送至實體的 5.1/7.1 環繞擴大機。如果出現無聲或卡頓，BoxTV 仍會自動切回立體聲並通知你。</string>
     <string name="setup_byo_source_description">BoxTV 是一款播放器，請自行提供 Xtream、M3U 或 Stalker 來源。</string>
     <string name="setup_disclaimer">BoxTV 僅為媒體播放器，不包含任何頻道、播放清單或內容。您有責任自行新增可合法存取的 Xtream、M3U 或 Stalker 來源。</string>
     <string name="setup_set_up_owntv">設定 BoxTV</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> 已準備就緒（目前為 v<xliff:g id="current">%2$s</xliff:g>）。</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV 已更新。請重新啟動應用程式以使用新版本。</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV 無法在此處建立該資料夾。請檢查名稱後重試，或選擇其他位置。</string>
 </resources>

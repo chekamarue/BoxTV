@@ -22,6 +22,7 @@ internal fun updateFailureText(failure: BoxTVUpdateManager.Failure): String = wh
         Formatter.formatShortFileSize(LocalContext.current, failure.requiredBytes),
     )
     BoxTVUpdateManager.Failure.DamagedDownload -> stringResource(R.string.update_damaged_download)
+    BoxTVUpdateManager.Failure.SignatureMismatch -> stringResource(R.string.update_signature_mismatch)
     // The installer's own wording names the real cause when it gives one; fall back when it doesn't.
     is BoxTVUpdateManager.Failure.InstallRejected -> failure.message
         ?.let { stringResource(R.string.update_install_rejected, it) }

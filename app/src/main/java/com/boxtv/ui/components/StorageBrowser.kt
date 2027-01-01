@@ -101,6 +101,8 @@ private fun StorageBrowserContent(
     var hasAccess by remember { mutableStateOf(StorageAccess.hasStorageAccess(context)) }
     var refresh by remember { mutableIntStateOf(0) }
     var showNewFolder by remember { mutableStateOf(false) }
+    // Set when the last New-folder attempt failed; shown inside the dialog and cleared on reopen.
+    var folderError by remember { mutableStateOf(false) }
     val firstFocus = remember { FocusRequester() }
 
     // Re-check on resume — the settings screen returns no activity result.
@@ -181,17 +183,25 @@ private fun StorageBrowserContent(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OwnTVButton(stringResource(R.string.common_cancel), onClick = onDismiss, style = OwnTVButtonStyle.SECONDARY, compact = true)
                 Spacer(Modifier.weight(1f))
-                if (current != null) OwnTVButton(stringResource(R.string.setup_new_folder), onClick = { showNewFolder = true }, style = OwnTVButtonStyle.SECONDARY, icon = OwnTVIcon.ADD, compact = true)
+                if (current != null) OwnTVButton(stringResource(R.string.setup_new_folder), onClick = { folderError = false; showNewFolder = true }, style = OwnTVButtonStyle.SECONDARY, icon = OwnTVIcon.ADD, compact = true)
             }
         }
     }
 
     if (showNewFolder) {
         NewFolderDialog(
+            folderError = folderError,
             onCreate = { name ->
-                current?.let { runCatching { File(it, StorageAccess.sanitize(name)).mkdirs() } }
-                showNewFolder = false
-                refresh++
+                // A failed mkdirs (read-only mount, name collision with a file, storage full) used to
+                // close the dialog silently and leave the user staring at a list without their folder.
+                // The dialog now stays open with the reason, so the name can be corrected.
+                val created = current?.let { runCatching { File(it, StorageAccess.sanitize(name)).mkdirs() }.getOrDefault(false) } ?: false
+                if (created) {
+                    showNewFolder = false
+                    refresh++
+                } else {
+                    folderError = true
+                }
             },
             onDismiss = { showNewFolder = false },
         )
@@ -199,7 +209,7 @@ private fun StorageBrowserContent(
 }
 
 @Composable
-private fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
+private fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit, folderError: Boolean = false) {
     val colors = OwnTVTheme.colors
     var name by remember { mutableStateOf("") }
     val focus = remember { FocusRequester() }
@@ -209,7 +219,14 @@ private fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
         Column(Modifier.dialogPanel(width = 420.dp, corner = 18.dp, fill = colors.surfaceContainerHighest)) {
             Text(stringResource(R.string.setup_new_folder), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
             Spacer(Modifier.height(14.dp))
-            OwnTVTextField(name, { name = it }, label = stringResource(R.string.setup_folder_name), placeholder = stringResource(R.string.setup_folder_example), modifier = Modifier.fillMaxWidth().focusRequester(focus), surface = GlassSurface.DIALOGS)
+            OwnTVTextField(name, { name = it; folderError = false }, label = stringResource(R.string.setup_folder_name), placeholder = stringResource(R.string.setup_folder_example), modifier = Modifier.fillMaxWidth().focusRequester(focus), surface = GlassSurface.DIALOGS)
+            if (folderError) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.storage_folder_create_failed),
+                    style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OwnTVButton(stringResource(R.string.common_cancel), onClick = onDismiss, style = OwnTVButtonStyle.SECONDARY)

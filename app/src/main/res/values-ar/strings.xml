@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">خدمة البيانات الوصفية المدمجة يشترك فيها جميع مستخدمي BoxTV، لذا يحصل كل جهاز على حصته الخاصة كل يوم. إذا استنفدت حصتك، تتوقف الملصقات والأوصاف مؤقتًا حتى تتجدد — وتظل معلومات قائمة التشغيل الخاصة بك تعمل كالمعتاد. إضافة مفتاح TMDB API الخاص بك أو خادمك تلغي هذا الحد: فهو مجاني، والمفتاح الشخصي لا حد له عمليًا.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · بدون إعداد</string>
     <string name="settings_open_subtitles_access_priority">اترك الحقلين فارغين لاستخدام Worker المشترك من BoxTV. عنوان Worker المخصص له أولوية على مفتاح API المباشر. جلسات الحساب تبقى خاصة بكل ملف شخصي.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">إرسال كل حركة بيانات BoxTV والتشغيل عبر وكيل HTTP.</string>
     <string name="settings_restore_remote_description">على هاتف أو جهاز لوحي أو حاسوب متصل بشبكة Wi-Fi نفسها، امسح رمز QR ضوئيًا (أو افتح عنوان URL)، وأدخل رمز PIN هذا، واختر ملف النسخة الاحتياطية لـ BoxTV، ثم اضغط على «إرسال إلى التلفزيون». بعد ذلك تختار هنا ما تريد استعادته.</string>
     <string name="settings_surround_forced_description">صوت محيطي — أرسل Dolby/DTS إلى مستقبل 5.1/7.1 حقيقي. إذا انقطع الصوت أو تذبذب، يعود BoxTV إلى الستيريو ويخبرك.</string>
     <string name="setup_byo_source_description">BoxTV هو مشغّل — أضف مصدر Xtream أو M3U أو Stalker الخاص بك.</string>
     <string name="setup_disclaimer">BoxTV هو مشغّل وسائط فقط. ولا يتضمن أي قنوات أو قوائم تشغيل أو محتوى. أنت مسؤول عن إضافة مصادر Xtream أو M3U أو Stalker الخاصة بك التي يحق لك الوصول إليها قانونيًا.</string>
     <string name="setup_set_up_owntv">إعداد BoxTV</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> جاهز (لديك v<xliff:g id="current">%2$s</xliff:g>).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">تم تحديث BoxTV. أعد تشغيل التطبيق لاستخدام الإصدار الجديد.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">تعذّر على BoxTV إنشاء هذا المجلد هنا. تحقق من الاسم وحاول مجددًا، أو اختر موقعًا آخر.</string>
 </resources>

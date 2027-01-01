@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.ExistingWorkPolicy
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.nav.NavVisibility
@@ -125,46 +127,51 @@ class ShellViewModel(
             lastResumeCheckAtElapsed = now
         }
         viewModelScope.launch {
-            val nowMs = System.currentTimeMillis()
-            val pid = currentProfileId() ?: return@launch
-            // --- Playlist sources ---
-            val playlistModes = settings.playlistAutoRefresh.first()
-            if (playlistModes.isNotEmpty()) {
-                val sources = sourceRepository.observeSources(pid).first()
-                sources.forEach { source ->
-                    val mode = playlistModes[source.id] ?: PlaylistRefresh.OFF
-                    if (shouldRefresh(mode, source.lastSyncAt, nowMs, includeStartup)) {
-                        val counts = importFinalizer.contentCounts(source.id)
-                        Log.d(TAG, "checkAutoRefresh playlist sourceId=${source.id} mode=$mode — enqueuing")
-                        catalogSyncScheduler.enqueueSync(
-                            source.id,
-                            reason = "auto_refresh",
-                            contentTypes = tv.own.owntv.core.sync.SyncContentTypes.enabledOf(source),
-                            baseItemCount = counts.channels + counts.movies + counts.series,
-                            policy = ExistingWorkPolicy.KEEP,
-                        )
+            // The check reads the database (sources, sync timestamps, programme counts) before any
+            // enqueue decision — keep all of it off the main thread, including the stores that do not
+            // wrap their own reads in a dispatcher.
+            withContext(Dispatchers.IO) {
+                val nowMs = System.currentTimeMillis()
+                val pid = currentProfileId() ?: return@withContext
+                // --- Playlist sources ---
+                val playlistModes = settings.playlistAutoRefresh.first()
+                if (playlistModes.isNotEmpty()) {
+                    val sources = sourceRepository.observeSources(pid).first()
+                    sources.forEach { source ->
+                        val mode = playlistModes[source.id] ?: PlaylistRefresh.OFF
+                        if (AutoRefreshRules.shouldRefresh(mode, source.lastSyncAt, nowMs, includeStartup)) {
+                            val counts = importFinalizer.contentCounts(source.id)
+                            Log.d(TAG, "checkAutoRefresh playlist sourceId=${source.id} mode=$mode — enqueuing")
+                            catalogSyncScheduler.enqueueSync(
+                                source.id,
+                                reason = "auto_refresh",
+                                contentTypes = tv.own.owntv.core.sync.SyncContentTypes.enabledOf(source),
+                                baseItemCount = counts.channels + counts.movies + counts.series,
+                                policy = ExistingWorkPolicy.KEEP,
+                            )
+                        }
                     }
                 }
-            }
-            // --- EPG sources ---
-            val epgModes = settings.epgAutoRefresh.first()
-            if (epgModes.isNotEmpty()) {
-                val epgSources = epgSourceStore.getAll()
-                epgSources.forEach { src ->
-                    val mode = epgModes[src.id] ?: EpgAutoRefresh.OFF
-                    if (shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
-                        val base = epgDao.countForSources(listOf(src.id))
-                        Log.d(TAG, "checkAutoRefresh epg sourceId=${src.id} mode=$mode — enqueuing")
-                        epgSyncScheduler.enqueueSync(
-                            src.id,
-                            reason = "auto_refresh",
-                            baseProgrammes = base,
-                            policy = ExistingWorkPolicy.KEEP,
-                        )
+                // --- EPG sources ---
+                val epgModes = settings.epgAutoRefresh.first()
+                if (epgModes.isNotEmpty()) {
+                    val epgSources = epgSourceStore.getAll()
+                    epgSources.forEach { src ->
+                        val mode = epgModes[src.id] ?: EpgAutoRefresh.OFF
+                        if (AutoRefreshRules.shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
+                            val base = epgDao.countForSources(listOf(src.id))
+                            Log.d(TAG, "checkAutoRefresh epg sourceId=${src.id} mode=$mode — enqueuing")
+                            epgSyncScheduler.enqueueSync(
+                                src.id,
+                                reason = "auto_refresh",
+                                baseProgrammes = base,
+                                policy = ExistingWorkPolicy.KEEP,
+                            )
+                        }
                     }
                 }
+                if (includeStartup) refillGuideEmptiedByMigration()
             }
-            if (includeStartup) refillGuideEmptiedByMigration()
         }
     }
 
@@ -188,8 +195,18 @@ class ShellViewModel(
         if (settings.epgRefillChecked.first()) return
         runCatching {
             val sources = epgSourceStore.getAll().filter { (it.lastSyncAt ?: 0L) > 0L }
-            for (src in sources) {
-                if (epgDao.countForSources(listOf(src.id)) > 0) continue
+            if (sources.isEmpty()) return@runCatching
+            // One total across all previously-synced sources: zero means the migration wipe is the
+            // only possible state and every source is re-fetched without per-source counts (the old
+            // loop paid one countForSources query per source on every upgrading install). A non-zero
+            // total means at least one source still holds programmes — only then do the per-source
+            // counts matter, to single out the emptied ones.
+            val emptied = if (epgDao.countForSources(sources.map { it.id }) == 0) {
+                sources
+            } else {
+                sources.filter { epgDao.countForSources(listOf(it.id)) == 0 }
+            }
+            for (src in emptied) {
                 Log.i(TAG, "epgRefill sourceId=${src.id} — synced before but guide is empty, re-fetching")
                 epgSyncScheduler.enqueueSync(
                     src.id,
@@ -202,34 +219,6 @@ class ShellViewModel(
         // Marked regardless: a failed check must not retry on every launch forever, and a failed
         // *sync* is already retried by the scheduler's own policy.
         settings.markEpgRefillChecked()
-    }
-
-    /**
-     * Whether a playlist source should auto-refresh now. OFF never; STARTUP only on cold start
-     * ([includeStartup]); interval modes when `now - lastSyncAt >= threshold` (a null lastSyncAt — never
-     * successfully synced — counts as infinitely stale so recovery happens).
-     */
-    private fun shouldRefresh(
-        refresh: PlaylistRefresh,
-        lastSyncAt: Long?,
-        now: Long,
-        includeStartup: Boolean,
-    ): Boolean = when (refresh.mode) {
-        PlaylistAutoRefresh.OFF -> false
-        PlaylistAutoRefresh.STARTUP -> includeStartup
-        else -> (now - (lastSyncAt ?: 0L)) >= (refresh.thresholdMs ?: Long.MAX_VALUE)
-    }
-
-    /** EPG equivalent of [shouldRefresh]. */
-    private fun shouldRefreshEpg(
-        mode: EpgAutoRefresh,
-        lastSyncAt: Long?,
-        now: Long,
-        includeStartup: Boolean,
-    ): Boolean = when (mode) {
-        EpgAutoRefresh.OFF -> false
-        EpgAutoRefresh.STARTUP -> includeStartup
-        else -> (now - (lastSyncAt ?: 0L)) >= (mode.thresholdMs ?: Long.MAX_VALUE)
     }
 
     val themeMode: StateFlow<ThemeMode> = settings.themeMode
@@ -400,5 +389,41 @@ class ShellViewModel(
     private suspend fun currentProfileId(): Long? {
         val preferred = settings.activeProfileId.first()
         return profileDao.resolveExistingProfileId(preferred)
+    }
+}
+
+/**
+ * The auto-refresh staleness rules, extracted from [ShellViewModel] so the pure decision can be
+ * unit-tested without constructing the ViewModel (its constructor needs a database). One home for
+ * both the playlist and EPG rules — they share the same semantics, only the enum differs.
+ */
+internal object AutoRefreshRules {
+
+    /**
+     * Whether a playlist source should auto-refresh now. OFF never; STARTUP only on cold start
+     * ([includeStartup]); interval modes when `now - lastSyncAt >= threshold` (a null lastSyncAt — never
+     * successfully synced — counts as infinitely stale so recovery happens).
+     */
+    fun shouldRefresh(
+        refresh: PlaylistRefresh,
+        lastSyncAt: Long?,
+        now: Long,
+        includeStartup: Boolean,
+    ): Boolean = when (refresh.mode) {
+        PlaylistAutoRefresh.OFF -> false
+        PlaylistAutoRefresh.STARTUP -> includeStartup
+        else -> (now - (lastSyncAt ?: 0L)) >= (refresh.thresholdMs ?: Long.MAX_VALUE)
+    }
+
+    /** EPG equivalent of [shouldRefresh]. */
+    fun shouldRefreshEpg(
+        mode: EpgAutoRefresh,
+        lastSyncAt: Long?,
+        now: Long,
+        includeStartup: Boolean,
+    ): Boolean = when (mode) {
+        EpgAutoRefresh.OFF -> false
+        EpgAutoRefresh.STARTUP -> includeStartup
+        else -> (now - (lastSyncAt ?: 0L)) >= (mode.thresholdMs ?: Long.MAX_VALUE)
     }
 }

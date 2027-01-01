@@ -341,6 +341,46 @@ val verifyI18nLiterals = tasks.register<VerifyI18nLiterals>("verifyI18nLiterals"
 // Inputs are declared above, so an unchanged source tree makes this UP-TO-DATE and free.
 tasks.named("preBuild") { dependsOn(verifyI18nLiterals) }
 
+// Same idea for the app's own strings.xml: a key added to values/ and nowhere else renders English
+// in the other packaged locales, which no Kotlin-side check can see. CI enforces it too; this only
+// moves the failure to the machine that made the edit.
+val verifyLocaleCoverage = tasks.register("verifyLocaleCoverage") {
+    group = "verification"
+    description = "Fails the build when an app string is missing from a packaged locale."
+    inputs.files(
+        fileTree("src/main/res") { include("values*/strings.xml") },
+        rootProject.file("tools/i18n/check_locale_coverage.py"),
+    )
+    // Always runs: the check is seconds long and a stale UP-TO-DATE verdict on a res/ edit is
+    // worse than the small cost.
+    outputs.upToDateWhen { false }
+    doLast {
+        val python = listOf("python", "python3").firstOrNull { candidate ->
+            runCatching {
+                project.exec {
+                    commandLine(candidate, "--version")
+                    isIgnoreExitValue = true
+                }.exitValue
+            }.getOrDefault(-1) == 0
+        }
+        if (python == null) {
+            // Same trade-off as the literal check above: never block a build on a missing
+            // interpreter. CI still enforces it, so the worst case is a late failure.
+            logger.warn("\n  WARNING: Python was not found, so the locale coverage check did not run.\n")
+            return@doLast
+        }
+        val result = project.exec {
+            workingDir = rootProject.projectDir
+            commandLine(python, "tools/i18n/check_locale_coverage.py")
+            isIgnoreExitValue = true
+        }
+        if (result.exitValue != 0) {
+            throw GradleException("Locale coverage check failed — see the report above.")
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifyLocaleCoverage) }
+
 dependencies {
     // The shared data/settings/sync module. It lives in its own repository now — see
     // https://github.com/ahXN00/OwnTV_Core. Set owntv.corePath in ~/.gradle/gradle.properties to

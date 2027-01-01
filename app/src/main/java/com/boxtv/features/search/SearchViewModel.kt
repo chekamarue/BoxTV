@@ -56,6 +56,7 @@ class SearchViewModel(
     private val profileDao: ProfileDao,
     private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val favoriteDao: FavoriteDao,
     private val userDataWriter: tv.own.owntv.core.backup.UserDataWriter,
     private val searchReader: SearchReader,
@@ -68,6 +69,13 @@ class SearchViewModel(
     val externalPlayerOn: kotlinx.coroutines.flow.StateFlow<Boolean> = settings.externalPlayerMovies
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** Global "Hide adult content" switch (Settings quick toggle). */
+    private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    private suspend fun isAdultCategory(categoryId: Long?): Boolean =
+        com.boxtv.features.settings.AdultFilter.isAdult(categoryId, categoryDao)
+
     // Observe the active profile's sources reactively so adding/removing a playlist refreshes Search
     // immediately (was read once at startup, so a new playlist showed nothing until app restart).
     // Per-section Off flags split the id sets so an Off section never surfaces in results.
@@ -77,11 +85,10 @@ class SearchViewModel(
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
-    val results: StateFlow<SearchResults> = _query
-        .map { it.trim() }
+    val results: StateFlow<SearchResults> = combine(_query, hideAdultContent) { q, hideAdult -> q.trim() to hideAdult }
         .debounce(300)
         .distinctUntilChanged()
-        .flatMapLatest { q ->
+        .flatMapLatest { (q, hideAdult) ->
             if (q.length < 2) {
                 flowOf(SearchResults())
             } else {
@@ -119,13 +126,13 @@ class SearchViewModel(
     val curatedResults: StateFlow<SearchResults> = combine(_intent, ctx) { i, c -> i to c }
         .flatMapLatest { (i, c) ->
             if (i == null) flowOf(SearchResults())
-            else flowOf(searchReader.curated(c.profileId, c, i))
+            else flowOf(filterAdult(searchReader.curated(c.profileId, c, i)))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchResults())
 
     private suspend fun search(q: String): SearchResults {
         val pid = currentProfileId() ?: return SearchResults()
-        return searchReader.search(pid, ctx.value, q)
+        return filterAdult(searchReader.search(pid, ctx.value, q))
     }
 
     /** Live channels this profile has favourited — so a search result can show a star and toggle it. */
@@ -163,6 +170,7 @@ class SearchViewModel(
     fun playMovie(movie: MovieEntity) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (hideAdultContent.value && isAdultCategory(movie.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return@launch
             val source = sourceDao.getById(movie.sourceId)
             // Stalker: resolve the stored cmd before EITHER branch — the external player must never
@@ -210,6 +218,18 @@ class SearchViewModel(
                 Log.w(TAG, "record history failed profile=$pid type=$type itemId=$itemId", t)
             }
         }
+    }
+
+    private suspend fun filterAdult(results: SearchResults): SearchResults {
+        if (!hideAdultContent.value) return results
+        // One memoized pass for all three lists: the same category id across channels/movies/series
+        // resolves once instead of once per row (N+1).
+        val pass = com.boxtv.features.settings.AdultFilter.Pass(categoryDao)
+        return results.copy(
+            channels = results.channels.filterNot { pass.isAdult(it.channel.categoryId) },
+            movies = results.movies.filterNot { pass.isAdult(it.categoryId) },
+            series = results.series.filterNot { pass.isAdult(it.categoryId) },
+        )
     }
 
     private suspend fun currentProfileId(): Long? {

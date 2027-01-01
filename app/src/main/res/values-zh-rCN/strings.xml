@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">内置元数据服务由所有 BoxTV 用户共享，因此每台设备每天都有自己的额度。用完额度后，海报和简介会暂停显示，直到额度恢复；播放列表自带的信息不受影响。添加你自己的 TMDB API 密钥或服务器即可取消此限制：它是免费的，而且个人密钥几乎没有限制。</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · 无需设置</string>
     <string name="settings_open_subtitles_access_priority">两项都留空即使用 BoxTV 的共享 Worker。自定义 Worker 网址优先于直接填写的 API 密钥。账号登录状态仍按配置文件分别保存。</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">通过 HTTP 代理传输 BoxTV 的所有流量和播放数据。</string>
     <string name="settings_restore_remote_description">在连接到同一 Wi-Fi 的手机、平板或电脑上，扫描二维码（或打开 URL），输入此 PIN，选择您的 BoxTV 备份文件，然后点按“发送到电视”。之后，您可以在此处选择要恢复的内容。</string>
     <string name="settings_surround_forced_description">环绕声 — 将 Dolby/DTS 发送到真正的 5.1/7.1 接收器。如果声音消失或出现卡顿，BoxTV 仍会回退到立体声并通知你。</string>
     <string name="setup_byo_source_description">BoxTV 是一款播放器——请自行添加 Xtream、M3U 或 Stalker 源。</string>
     <string name="setup_disclaimer">BoxTV 仅是一款媒体播放器。其中不包含任何频道、播放列表或内容。你有责任自行添加具有合法访问权限的 Xtream、M3U 或 Stalker 源。</string>
     <string name="setup_set_up_owntv">设置 BoxTV</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> 已准备就绪（当前版本为 v<xliff:g id="current">%2$s</xliff:g>）。</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV 已更新。请重新启动应用以使用新版本。</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV 无法在此处创建该文件夹。请检查名称后重试，或选择其他位置。</string>
 </resources>

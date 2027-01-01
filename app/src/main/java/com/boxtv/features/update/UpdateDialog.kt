@@ -65,7 +65,7 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
         if (checkOnOpen) manager.check()
     }
     LaunchedEffect(state) {
-        if (state is BoxTVUpdateManager.State.Available || state is BoxTVUpdateManager.State.UpToDate || state is BoxTVUpdateManager.State.Failed) {
+        if (state is BoxTVUpdateManager.State.Available || state is BoxTVUpdateManager.State.UpToDate || state is BoxTVUpdateManager.State.Failed || state is BoxTVUpdateManager.State.Installed) {
             runCatching { focus.requestFocus() }
         }
     }
@@ -119,6 +119,8 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
                     Spacer(Modifier.height(20.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         OwnTVButton(stringResource(R.string.update_later), onClick = onDismiss, style = OwnTVButtonStyle.SECONDARY)
+                        // Deliberately not dismissed: this dialog is the answer to an explicit
+                        // Settings → Check for updates, and only the startup toast re-offers.
                         Spacer(Modifier.weight(1f))
                         OwnTVButton(stringResource(R.string.update_now), onClick = { manager.downloadAndInstall() }, icon = OwnTVIcon.DOWNLOADS, modifier = Modifier.focusRequester(focus))
                     }
@@ -146,6 +148,18 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
                         OwnTVButton(stringResource(R.string.settings_close), onClick = onDismiss, style = OwnTVButtonStyle.SECONDARY)
                         Spacer(Modifier.weight(1f))
                         OwnTVButton(stringResource(R.string.update_try_again), onClick = { manager.retry() }, modifier = Modifier.focusRequester(focus))
+                    }
+                }
+                BoxTVUpdateManager.State.Installed -> {
+                    // The installer confirmed the new version. Show the confirmation instead of
+                    // leaving the dialog on whatever it showed while downloading.
+                    Text(
+                        stringResource(R.string.update_installed),
+                        style = MaterialTheme.typography.bodyMedium, color = colors.onSurface,
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        OwnTVButton(stringResource(R.string.settings_close), onClick = onDismiss, modifier = Modifier.focusRequester(focus))
                     }
                 }
             }

@@ -1411,7 +1411,7 @@ fun OwnTVShell(
             if (updateCheckOnStart && !showStartupToast) {
                 kotlinx.coroutines.delay(5_000)
                 showStartupToast = true
-                updateManager.check()
+                updateManager.checkOnStart()
             }
         }
         if (showChangelog) {

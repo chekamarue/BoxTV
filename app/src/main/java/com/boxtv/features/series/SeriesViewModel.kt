@@ -86,6 +86,7 @@ class SeriesViewModel(
     private val sourceDao: SourceDao,
     private val seriesRepository: SeriesRepository,
     private val settings: SettingsRepository,
+    private val adultFilterPrefs: com.boxtv.features.settings.AdultFilterPrefs,
     private val customize: CustomizationStore,
     private val player: OwnTVPlayer,
     private val downloadManager: DownloadManager,
@@ -121,6 +122,15 @@ class SeriesViewModel(
     val providerNames: StateFlow<Map<Long, String>> = ctx
         .map { c -> c.sourceNames.takeIf { it.size > 1 } ?: emptyMap() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** Global "Hide adult content" switch (Settings quick toggle). Eager: playback paths read it
+     *  synchronously. */
+    private val hideAdultContent: StateFlow<Boolean> = adultFilterPrefs.hideAdultContent
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    /** True when the category behind [categoryId] classifies as adult (global adult filter). */
+    private suspend fun isAdultCategory(categoryId: Long?): Boolean =
+        com.boxtv.features.settings.AdultFilter.isAdult(categoryId, categoryDao)
 
     private val folderContextKeys: StateFlow<Map<Long, String>> = ctx
         .flatMapLatest { c ->
@@ -211,11 +221,11 @@ class SeriesViewModel(
             if (c.profileId < 0) {
                 flowOf(emptySet())
             } else {
-                combine(categoryDao.observe(c.sourceIds, MediaType.SERIES), custom, profileDao.observeById(c.profileId)) { cats, cust, profile ->
+                combine(categoryDao.observe(c.sourceIds, MediaType.SERIES), custom, profileDao.observeById(c.profileId), hideAdultContent) { cats, cust, profile, hideAdultSetting ->
                     tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
                         cats,
                         cust.hiddenCategories,
-                        profile?.isKids == true,
+                        profile?.isKids == true || hideAdultSetting,
                     )
                 }
             }
@@ -477,14 +487,16 @@ class SeriesViewModel(
                 categoryDao.observe(c.sourceIds, MediaType.SERIES),
                 customize.observe(c.profileId, MediaType.SERIES),
                 sortMode,
-                profileDao.observeById(c.profileId),
-            ) { cats, cust, sort, profile ->
+                combine(profileDao.observeById(c.profileId), hideAdultContent) { profile, hideAdultSetting -> profile to hideAdultSetting },
+            ) { cats, cust, sort, adultState ->
                 // A–Z also sorts the category folders (custom categories included); manually moved
                 // categories stay pinned first. Custom categories ride the SAME customization keys,
                 // so renames/hides/reorders apply to them with no extra code (#87).
+                val (profile, hideAdultSetting) = adultState
                 val kids = profile?.isKids == true
-                val visibleCats = if (kids) cats.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cats
-                val visibleCustoms = if (kids) cust.customCategories.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cust.customCategories
+                val hideAdult = kids || hideAdultSetting
+                val visibleCats = if (hideAdult) cats.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cats
+                val visibleCustoms = if (hideAdult) cust.customCategories.filterNot { tv.own.owntv.core.content.AdultCategoryClassifier.isAdult(it.name) } else cust.customCategories
                 val folders = visibleCats.applyCustomizationsWithCustoms(cust, visibleCustoms, alphaRest = sort == SettingsRepository.SortMode.ALPHA)
                 val multiSourceNames = c.sourceNames.takeIf { it.size > 1 }.orEmpty()
                 val categoriesById = visibleCats.associateBy { it.id }
@@ -860,6 +872,7 @@ class SeriesViewModel(
         val show = seriesDao.getSeriesById(showId) ?: return false
         if (episode.seriesId != show.id) return false
         val pid = currentProfileId() ?: return false
+        if (hideAdultContent.value && isAdultCategory(show.categoryId)) return false
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao)) return false
         seriesRepository.loadEpisodes(show)
         val queue = seriesDao.episodesBySeries(show.id).first()
@@ -909,6 +922,7 @@ class SeriesViewModel(
         viewModelScope.launch {
             val pid = currentProfileId()
             val show = seriesDao.getSeriesById(episode.seriesId) ?: return@launch
+            if (pid != null && hideAdultContent.value && isAdultCategory(show.categoryId)) return@launch
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao)) return@launch
             Log.d(TAG, "playEpisodeExternal episodeId=${episode.id}")
             val url = resolvedEpisodeUrlOrNull(episode) ?: return@launch
@@ -944,6 +958,7 @@ class SeriesViewModel(
         _lastPlayedEpisodeId.value = episode.id
         viewModelScope.launch {
             val pid = currentProfileId()
+            if (pid != null && hideAdultContent.value && isAdultCategory(show.categoryId)) return@launch
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao)) return@launch
             // External player (global toggle): launch only the selected episode (external players are
             // single-item — no prev/next queue). History is still recorded; resume position and the
@@ -1060,6 +1075,7 @@ class SeriesViewModel(
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             val actualShow = show ?: seriesDao.getSeriesById(episode.seriesId)
+            if (hideAdultContent.value && isAdultCategory(actualShow?.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, actualShow?.categoryId, profileDao, categoryDao)) return@launch
             downloadManager.enqueue(
                 profileId = pid,
@@ -1078,6 +1094,7 @@ class SeriesViewModel(
         val showDir = StorageAccess.sanitize(series.name)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
+            if (hideAdultContent.value && isAdultCategory(series.categoryId)) return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, series.categoryId, profileDao, categoryDao)) return@launch
             seriesDao.episodesBySeries(series.id).first().forEach { ep ->
                 val ext = ep.containerExt ?: StorageAccess.extOf(ep.streamUrl)

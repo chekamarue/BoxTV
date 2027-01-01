@@ -1,6 +1,7 @@
 package com.boxtv.di
 
 import com.boxtv.features.update.BoxTVUpdateManager
+import com.boxtv.features.update.UpdatePrefs
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.singleOf
@@ -21,6 +22,7 @@ import com.boxtv.features.profiles.ProfileGateSessionViewModel
 import com.boxtv.features.profiles.ProfilesViewModel
 import com.boxtv.features.search.SearchViewModel
 import com.boxtv.features.series.SeriesViewModel
+import com.boxtv.features.settings.AdultFilterPrefs
 import com.boxtv.features.settings.LocalSyncViewModel
 import com.boxtv.features.settings.BackupViewModel
 import com.boxtv.features.settings.DeleteSubtitlesViewModel
@@ -45,6 +47,9 @@ import com.boxtv.features.subtitles.SubtitleSearchViewModel
  */
 val appModule = module {
     viewModelOf(::ShellViewModel)
+    // Global "Hide adult content" switch (BoxTV-owned; default ON). Injected into every content VM
+    // so its flows re-filter the lists the moment the toggle flips.
+    single { AdultFilterPrefs(androidContext()) }
     // Home's rails are core's, shared with the phone app; the view model only decorates them.
     singleOf(::GuideReader)
     singleOf(::SearchReader)
@@ -70,6 +75,7 @@ val appModule = module {
             sourceDao = get(),
             sourceRepository = get(),
             settings = get(),
+            adultFilterPrefs = get(),
             connectivity = get(),
             epgDao = get(),
             importFinalizer = get(),
@@ -110,5 +116,6 @@ val appModule = module {
     // The counts the More rows and the Favourites / History tabs carry.
     viewModelOf(::MoreCountsViewModel)
     // BoxTV in-app updates (chekamarue/BoxTV releases) — replaces core UpdateManager for all app callers.
-    single { BoxTVUpdateManager(androidContext(), get()) }
+    single { UpdatePrefs(androidContext()) }
+    single { BoxTVUpdateManager(androidContext(), get(), get()) }
 }

@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">De ingebouwde metadatadienst wordt gedeeld door iedereen die BoxTV gebruikt, dus elk apparaat krijgt elke dag zijn eigen deel. Als je jouw deel opmaakt, pauzeren posters en beschrijvingen tot het weer wordt aangevuld — de informatie uit je eigen afspeellijst blijft gewoon werken. Je eigen TMDB-API-sleutel of server toevoegen heft de limiet op: het is gratis en een persoonlijke sleutel heeft praktisch geen limiet.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · geen installatie</string>
     <string name="settings_open_subtitles_access_priority">Laat beide leeg om de gedeelde Worker van BoxTV te gebruiken. Een eigen Worker-URL heeft voorrang op een directe API-sleutel. Accountsessies blijven profielspecifiek.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">Stuur al het verkeer en afspelen van BoxTV via een HTTP-proxy.</string>
     <string name="settings_restore_remote_description">Scan op een telefoon, tablet of computer die met dezelfde Wi-Fi is verbonden de QR-code (of open de URL), voer deze PIN in, kies uw BoxTV-back-upbestand en tik op Naar tv verzenden. Vervolgens kiest u hier wat u wilt herstellen.</string>
     <string name="settings_surround_forced_description">Surround — stuur Dolby/DTS naar een echte 5.1/7.1-receiver. Als het stil wordt of hapert, valt BoxTV alsnog terug op stereo en meldt je dat.</string>
     <string name="setup_byo_source_description">BoxTV is een speler — voeg je eigen Xtream-, M3U- of Stalker-bron toe.</string>
     <string name="setup_disclaimer">BoxTV is uitsluitend een mediaspeler. De app bevat geen zenders, afspeellijsten of content. Je bent zelf verantwoordelijk voor het toevoegen van je eigen legaal toegankelijke Xtream-, M3U- of Stalker-bronnen.</string>
     <string name="setup_set_up_owntv">BoxTV configureren</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g> staat klaar (je hebt v<xliff:g id="current">%2$s</xliff:g>).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV is bijgewerkt. Start de app opnieuw om de nieuwe versie te gebruiken.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV kon deze map hier niet maken. Controleer de naam en probeer het opnieuw, of kies een andere locatie.</string>
 </resources>

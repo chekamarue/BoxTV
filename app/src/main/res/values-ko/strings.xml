@@ -30,11 +30,18 @@
     <string name="settings_metadata_fair_share">내장 메타데이터 서비스는 BoxTV를 사용하는 모든 사용자가 함께 쓰기 때문에 기기마다 하루 사용량이 정해져 있습니다. 사용량을 모두 쓰면 포스터와 설명은 충전될 때까지 일시 중지됩니다. 재생목록 자체의 정보는 평소대로 표시됩니다. 개인 TMDB API 키나 서버를 추가하면 이 제한이 사라집니다. 무료이며 개인 키에는 사실상 제한이 없습니다.</string>
     <string name="settings_metadata_shared_worker_description">BoxTV Worker · 설정 불필요</string>
     <string name="settings_open_subtitles_access_priority">둘 다 비워 두면 BoxTV의 공용 Worker를 사용합니다. 사용자 지정 Worker URL이 직접 입력한 API 키보다 우선합니다. 계정 세션은 프로필별로 유지됩니다.</string>
+    <string name="settings_quick_hide_adult">Hide adult content</string>
     <string name="settings_proxy_description">모든 BoxTV 트래픽과 재생 데이터를 HTTP 프록시를 통해 전송합니다.</string>
     <string name="settings_restore_remote_description">동일한 Wi-Fi에 연결된 휴대전화, 태블릿 또는 컴퓨터에서 QR을 스캔하거나 URL을 열고 이 PIN을 입력한 다음, BoxTV 백업 파일을 선택하고 TV로 보내기를 누르세요. 그런 다음 여기에서 복원할 항목을 선택합니다.</string>
     <string name="settings_surround_forced_description">서라운드 — Dolby/DTS를 실제 5.1/7.1 리시버로 보냅니다. 소리가 나지 않거나 끊기면 BoxTV가 그래도 스테레오로 전환하고 알려 줍니다.</string>
     <string name="setup_byo_source_description">BoxTV는 플레이어입니다. 사용할 Xtream, M3U 또는 Stalker 소스를 직접 추가하세요.</string>
     <string name="setup_disclaimer">BoxTV는 미디어 플레이어일 뿐이며 채널, 플레이리스트 또는 콘텐츠가 포함되어 있지 않습니다. 합법적으로 이용할 수 있는 Xtream, M3U 또는 Stalker 소스를 직접 추가할 책임은 사용자에게 있습니다.</string>
     <string name="setup_set_up_owntv">BoxTV 설정</string>
+    <string name="update_signature_mismatch">This update was not signed the same way as your installed BoxTV, so Android will not replace it. Install the release from the BoxTV website instead.</string>
     <string name="update_ready">BoxTV v<xliff:g id="available">%1$s</xliff:g>을 설치할 준비가 되었습니다(현재 v<xliff:g id="current">%2$s</xliff:g>).</string>
+    <!-- BoxTV-only updater success: the system installer confirmed the replacement. -->
+    <string name="update_installed">BoxTV가 업데이트되었습니다. 새 버전을 사용하려면 앱을 다시 시작하세요.</string>
+    <!-- BoxTV-only storage-browser copy: the New-folder dialog stays open with this line
+         when the filesystem refuses the directory (read-only mount, name clash, full volume). -->
+    <string name="storage_folder_create_failed">BoxTV가 이 폴더를 만들 수 없습니다. 이름을 확인한 후 다시 시도하거나 다른 위치를 선택하세요.</string>
 </resources>
