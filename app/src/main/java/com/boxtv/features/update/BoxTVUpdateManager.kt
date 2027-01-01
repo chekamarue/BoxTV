@@ -244,8 +244,8 @@ class BoxTVUpdateManager(
         val archiveSigners = archive.signingInfo?.apkContentsSigners
         val installedSigners = installed.signingInfo?.apkContentsSigners
         if (archiveSigners.isNullOrEmpty() || installedSigners.isNullOrEmpty()) return
-        val archiveCert = archiveSigners.firstOrNull()?.toByteArray(java.security.MessageDigest.SHA256) ?: return
-        if (installedSigners.any { it.toByteArray(java.security.MessageDigest.SHA256).contentEquals(archiveCert) }) return
+        val archiveCert = archiveSigners.firstOrNull()?.toByteArray() ?: return
+        if (installedSigners.any { it.toByteArray().contentEquals(archiveCert) }) return
         throw SignatureMismatchException()
     }
 

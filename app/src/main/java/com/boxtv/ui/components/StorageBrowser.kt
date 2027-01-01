@@ -212,6 +212,7 @@ private fun StorageBrowserContent(
 private fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit, folderError: Boolean = false) {
     val colors = OwnTVTheme.colors
     var name by remember { mutableStateOf("") }
+    var showError by remember(folderError) { mutableStateOf(folderError) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BackHandler { onDismiss() }
@@ -219,8 +220,8 @@ private fun NewFolderDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit, f
         Column(Modifier.dialogPanel(width = 420.dp, corner = 18.dp, fill = colors.surfaceContainerHighest)) {
             Text(stringResource(R.string.setup_new_folder), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
             Spacer(Modifier.height(14.dp))
-            OwnTVTextField(name, { name = it; folderError = false }, label = stringResource(R.string.setup_folder_name), placeholder = stringResource(R.string.setup_folder_example), modifier = Modifier.fillMaxWidth().focusRequester(focus), surface = GlassSurface.DIALOGS)
-            if (folderError) {
+            OwnTVTextField(name, { name = it; showError = false }, label = stringResource(R.string.setup_folder_name), placeholder = stringResource(R.string.setup_folder_example), modifier = Modifier.fillMaxWidth().focusRequester(focus), surface = GlassSurface.DIALOGS)
+            if (showError) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.storage_folder_create_failed),
