@@ -205,7 +205,7 @@ jobs:
     # `needs` would skip this job too — that would break tag releases entirely. The explicit check
     # reproduces the old "needs check" dependency (fail check -> no build).
     needs: [check, release-build]
-    if: ${{ github.event_name != 'pull_request' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ always() && github.event_name != 'pull_request' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-latest
     env:
       IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
