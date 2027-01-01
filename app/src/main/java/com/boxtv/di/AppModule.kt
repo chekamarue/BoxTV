@@ -2,6 +2,7 @@ package com.boxtv.di
 
 import com.boxtv.features.update.BoxTVUpdateManager
 import com.boxtv.features.update.UpdatePrefs
+import com.boxtv.core.network.ProbingConnectivityObserver
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.singleOf
@@ -50,6 +51,11 @@ val appModule = module {
     // Global "Hide adult content" switch (BoxTV-owned; default ON). Injected into every content VM
     // so its flows re-filter the lists the moment the toggle flips.
     single { AdultFilterPrefs(androidContext()) }
+    // Re-binds core's ConnectivityObserver (core's DataModule registers its own first; this later
+    // definition wins in Koin). The override probes when the network claims INTERNET without the
+    // platform's VALIDATED flag — TVs whose connectivity check never completed were refused every
+    // import as "offline" over a working connection. See ProbingConnectivityObserver.
+    single<tv.own.owntv.core.network.ConnectivityObserver> { ProbingConnectivityObserver(androidContext()) }
     // Home's rails are core's, shared with the phone app; the view model only decorates them.
     singleOf(::GuideReader)
     singleOf(::SearchReader)
